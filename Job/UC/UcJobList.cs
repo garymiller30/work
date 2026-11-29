@@ -27,6 +27,9 @@ namespace JobSpace.UC
     {
         private readonly IUserProfile _profile;
         private readonly RichTextBox _richTextBox = new RichTextBox();
+        private ToolStripMenuItem _addSubJobMenuItem;
+        private ToolStripMenuItem _linkToParentMenuItem;
+        private ToolStripMenuItem _unlinkFromParentMenuItem;
 
         public EventHandler<int> OnChangeCountJobs { get; set; } = delegate { };
 
@@ -50,9 +53,12 @@ namespace JobSpace.UC
             RestoreOLVState();
             InitObjectListviewImageList();
 
-            olvColumn_Status.Renderer = new BaseRenderer();
+            objectListView_NewWorks.CanExpandGetter = x => x is IJob job && _profile.Jobs.HasChildJobs(job);
+            objectListView_NewWorks.ChildrenGetter = x => x is IJob job ? _profile.Jobs.GetChildJobs(job) : Enumerable.Empty<IJob>();
+
             olvColumn_Status.ImageGetter += ImageGetter;
             olvColumnProcess.Renderer = new BarRenderer(0, 100);
+            InitSubJobMenuItems();
 
             if (_profile.MenuManagers == null || _profile.MenuManagers.IsInitialized == false)
             {
@@ -233,7 +239,8 @@ namespace JobSpace.UC
             // без цього не малює прогрес бар
             objectListView_NewWorks.OwnerDraw = true;
 
-            olvColumn_Date.AspectGetter += x => ((IJob)x).Date.ToLocalTime();
+            olvColumn_Date.AspectGetter = x => x is IJob job && !_profile.Jobs.IsChildJob(job) ? (object)job.Date.ToLocalTime() : null;
+            olvColumn_Customer.AspectGetter = x => x is IJob job && !_profile.Jobs.IsChildJob(job) ? job.Customer : null;
             olvColumnCategories.AspectGetter += r => _profile.Categories.GetCategoryById(((IJob)r).CategoryId)?.Name;
             olvColumnNote.AspectGetter += AspectGetterNote;
 
@@ -251,25 +258,11 @@ namespace JobSpace.UC
             olvColumnCategories.GroupKeyGetter = r => _profile.Categories.GetCategoryById(((IJob)r).CategoryId)?.Name ?? "";
             olvColumnCategories.GroupKeyToTitleConverter = r => r.ToString();
 
-            objectListView_NewWorks.CustomSorter = delegate (OLVColumn column, SortOrder order)
+            objectListView_NewWorks.SecondarySortColumn = olvColumn_Date;
+            objectListView_NewWorks.BeforeSorting += (s, e) =>
             {
-                objectListView_NewWorks.PrimarySortColumn = column;
                 objectListView_NewWorks.SecondarySortColumn = olvColumn_Date;
-
-                if (column == olvColumn_Date)
-                {
-                    objectListView_NewWorks.ListViewItemSorter = new OrderDateComparer(order);
-
-                }
-                else if (column == olvColumn_Customer)
-                {
-                    objectListView_NewWorks.ListViewItemSorter = new OrderCustomerComparer(order);
-
-                }
-                else if (column == olvColumnCategories)
-                {
-                    objectListView_NewWorks.ListViewItemSorter = new OrderCategoryComparer(order);
-                }
+                objectListView_NewWorks.SecondarySortOrder = SortOrder.Descending;
             };
 
             objectListView_NewWorks.RebuildColumns();
@@ -319,7 +312,19 @@ namespace JobSpace.UC
         {
             this.InvokeIfNeeded(() =>
             {
-                objectListView_NewWorks.AddObject(job);
+                if (_profile.Jobs.IsChildJob(job))
+                {
+                    var parent = _profile.Jobs.GetParentJob(job);
+                    if (parent != null)
+                    {
+                        objectListView_NewWorks.RefreshObject(parent);
+                        objectListView_NewWorks.Expand(parent);
+                    }
+                }
+                else
+                {
+                    objectListView_NewWorks.AddObject(job);
+                }
                 _onChangeCountJobs();
             });
         }
@@ -327,7 +332,8 @@ namespace JobSpace.UC
         {
             this.InvokeIfNeeded(() =>
             {
-                objectListView_NewWorks.SetObjects(jobs);
+                var rootJobs = jobs.Cast<IJob>().Where(j => !_profile.Jobs.IsChildJob(j)).ToList();
+                objectListView_NewWorks.SetObjects(rootJobs);
                 _onChangeCountJobs();
             });
         }
@@ -339,8 +345,8 @@ namespace JobSpace.UC
         {
             this.InvokeIfNeeded(() =>
             {
-
-                var j = objectListView_NewWorks.Objects.Cast<IJob>().FirstOrDefault(x => x.Id.Equals(job.Id));
+                var j = _profile.Jobs.GetJobs().FirstOrDefault(x => x.Id.Equals(job.Id))
+                    ?? objectListView_NewWorks.Objects?.Cast<IJob>().FirstOrDefault(x => x.Id.Equals(job.Id));
                 if (j != null)
                 {
                     //якщо змінився шлях і робота зараз вибрана
@@ -355,12 +361,29 @@ namespace JobSpace.UC
                         _profile.Jobs.SetCurrentJob(j);
                     }
 
-                    ApplyViewFilter(j);
+                    if (!_profile.Jobs.IsChildJob(j))
+                    {
+                        ApplyViewFilter(j);
+                    }
                 }
                 else
                 {
                     if (_profile.StatusManager.IsVisible(job.StatusCode))
-                        objectListView_NewWorks.AddObject(job);
+                    {
+                        if (_profile.Jobs.IsChildJob(job))
+                        {
+                            var parent = _profile.Jobs.GetParentJob(job);
+                            if (parent != null)
+                            {
+                                objectListView_NewWorks.RefreshObject(parent);
+                                objectListView_NewWorks.Expand(parent);
+                            }
+                        }
+                        else
+                        {
+                            objectListView_NewWorks.AddObject(job);
+                        }
+                    }
                 }
 
                 _onChangeCountJobs();
@@ -370,7 +393,18 @@ namespace JobSpace.UC
         {
             this.InvokeIfNeeded(() =>
             {
-                objectListView_NewWorks.RemoveObject(job);
+                if (_profile.Jobs.IsChildJob(job))
+                {
+                    var parent = _profile.Jobs.GetParentJob(job);
+                    if (parent != null)
+                    {
+                        objectListView_NewWorks.RefreshObject(parent);
+                    }
+                }
+                else
+                {
+                    objectListView_NewWorks.RemoveObject(job);
+                }
                 _onChangeCountJobs();
             });
         }
@@ -478,12 +512,55 @@ namespace JobSpace.UC
             }
         }
 
+        private void InitSubJobMenuItems()
+        {
+            _addSubJobMenuItem = new ToolStripMenuItem("Додати підзамовлення");
+            _addSubJobMenuItem.Click += (s, e) =>
+            {
+                if (objectListView_NewWorks.SelectedObject is IJob job)
+                {
+                    _profile.Jobs.CreateSubJob(job);
+                }
+            };
+
+            _linkToParentMenuItem = new ToolStripMenuItem("Об'єднати під першим вибраним");
+            _linkToParentMenuItem.Click += (s, e) =>
+            {
+                var selected = objectListView_NewWorks.SelectedObjects.Cast<IJob>().ToList();
+                if (selected.Count > 1)
+                {
+                    var parent = selected[0];
+                    _profile.Jobs.LinkJobsToParent(parent, selected.Skip(1));
+                    objectListView_NewWorks.Expand(parent);
+                }
+            };
+
+            _unlinkFromParentMenuItem = new ToolStripMenuItem("Відкріпити від базового замовлення");
+            _unlinkFromParentMenuItem.Click += (s, e) =>
+            {
+                if (objectListView_NewWorks.SelectedObject is IJob job)
+                {
+                    _profile.Jobs.UnlinkFromParent(job);
+                }
+            };
+
+            int insertIdx = contextMenuStrip_NewJob.Items.IndexOf(обєднатиВОднеЗамовленняToolStripMenuItem);
+            if (insertIdx < 0) insertIdx = contextMenuStrip_NewJob.Items.Count;
+
+            contextMenuStrip_NewJob.Items.Insert(insertIdx + 1, _addSubJobMenuItem);
+            contextMenuStrip_NewJob.Items.Insert(insertIdx + 2, _linkToParentMenuItem);
+            contextMenuStrip_NewJob.Items.Insert(insertIdx + 3, _unlinkFromParentMenuItem);
+        }
+
         private void ContextMenuStrip_NewJob_Opening(object sender, CancelEventArgs e)
         {
             if (objectListView_NewWorks.SelectedObjects.Count > 1)
             {
                 toolStripSeparator3.Visible = false;
                 обєднатиВОднеЗамовленняToolStripMenuItem.Visible = true;
+                _addSubJobMenuItem.Visible = false;
+                _linkToParentMenuItem.Visible = true;
+                _unlinkFromParentMenuItem.Visible = false;
 
                 создатьSignaJobToolStripMenuItem.Visible = false;
                 повторитьЗаказToolStripMenuItem.Visible = false;
@@ -493,15 +570,18 @@ namespace JobSpace.UC
             }
             else if (objectListView_NewWorks.SelectedObject != null)
             {
+                var job = objectListView_NewWorks.SelectedObject as IJob;
                 toolStripSeparator3.Visible = true;
                 обєднатиВОднеЗамовленняToolStripMenuItem.Visible = false;
+                _addSubJobMenuItem.Visible = true;
+                _linkToParentMenuItem.Visible = false;
+                _unlinkFromParentMenuItem.Visible = job != null && _profile.Jobs.IsChildJob(job);
 
                 создатьSignaJobToolStripMenuItem.Visible = true;
                 повторитьЗаказToolStripMenuItem.Visible = true;
                 копироватьВБуферНомерЗаказаToolStripMenuItem.Visible = true;
                 копироватьВБуферОписаниеЗаказаToolStripMenuItem.Visible = true;
                 фільтрПоЗамовникуToolStripMenuItem.Visible = true;
-                var job = objectListView_NewWorks.SelectedObject as IJob;
 
                 var signaFiles = job.GetSignaFileNames(_profile);
                 if (signaFiles.Length == 0)
@@ -553,11 +633,25 @@ namespace JobSpace.UC
                 if (System.Windows.Forms.TaskDialog.ShowDialog(this, page, System.Windows.Forms.TaskDialogStartupLocation.CenterOwner) == yesButton)
                 {
                     var jobs = objectListView_NewWorks.SelectedObjects.Cast<IJob>().ToArray();
+                    var affectedParents = jobs
+                        .Select(j => _profile.Jobs.GetParentJob(j))
+                        .Where(p => p != null && !jobs.Contains(p))
+                        .Distinct()
+                        .ToList();
+                    var rootJobs = jobs.Where(j => !_profile.Jobs.IsChildJob(j)).ToArray();
+
                     foreach (var job in jobs)
                     {
                         _profile.Jobs.DeleteJob(job);
                     }
-                    objectListView_NewWorks.RemoveObjects(jobs);
+                    if (rootJobs.Length > 0)
+                    {
+                        objectListView_NewWorks.RemoveObjects(rootJobs);
+                    }
+                    foreach (var parent in affectedParents)
+                    {
+                        objectListView_NewWorks.RefreshObject(parent);
+                    }
                 }
             }
         }

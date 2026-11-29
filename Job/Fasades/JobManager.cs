@@ -35,6 +35,10 @@ namespace JobSpace.Fasades
         private readonly IUserProfile _profile;
 
         const string CollectionString = "Jobs";
+        const string JobLinksCollectionString = "JobLinks";
+
+        private List<JobLink> _jobLinks = new List<JobLink>();
+        private Dictionary<string, string> _parentByChildId = new Dictionary<string, string>(StringComparer.Ordinal);
 
         public EventHandler<IJob> OnJobAdd { get; set; } = delegate { };
         public EventHandler<IJob> OnSetCurrentJob { get; set; } = delegate { };
@@ -733,6 +737,9 @@ namespace JobSpace.Fasades
 
         public void DeleteJob(IJob job)
         {
+            if (job == null) return;
+            RemoveLinksForJob(job);
+            _jobList.Remove(job);
             MongoDeleteJob(job);
         }
 
@@ -740,6 +747,7 @@ namespace JobSpace.Fasades
         {
             var orders = _profile.Base.ApplyViewFilterCustomer(text);
             _jobList = orders.ToList();
+            LoadJobLinks();
             OnJobsAdd(this, orders);
         }
 
@@ -747,6 +755,7 @@ namespace JobSpace.Fasades
         {
             var orders = _profile.Base.ApplyViewFilterStatuses(statuses);
             _jobList = orders.ToList();
+            LoadJobLinks();
             OnJobsAdd(this, orders);
         }
 
@@ -754,6 +763,7 @@ namespace JobSpace.Fasades
         {
             var orders = _profile.Base.ApplyViewFilterDate(date);
             _jobList = orders.ToList();
+            LoadJobLinks();
             OnJobsAdd(this, orders);
         }
 
@@ -761,6 +771,7 @@ namespace JobSpace.Fasades
         {
             var orders = _profile.Base.ApplyViewFilterText(text);
             _jobList = orders.ToList();
+            LoadJobLinks();
             OnJobsAdd(this, orders);
         }
 
@@ -855,6 +866,172 @@ namespace JobSpace.Fasades
                         _profile.Plugins.AfterJobChange(job);
                         _profile.Jobs.AddJob(job);
                     }
+                }
+            }
+        }
+
+        private void LoadJobLinks()
+        {
+            _jobLinks = _profile.Base.GetCollection<JobLink>(JobLinksCollectionString) ?? new List<JobLink>();
+            _parentByChildId = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var link in _jobLinks)
+            {
+                var childKey = link.ChildId?.ToString();
+                var parentKey = link.ParentId?.ToString();
+                if (!string.IsNullOrEmpty(childKey) && !string.IsNullOrEmpty(parentKey))
+                {
+                    _parentByChildId[childKey] = parentKey;
+                }
+            }
+        }
+
+        private void RemoveLinksForJob(IJob job)
+        {
+            if (job?.Id == null) return;
+            var jobKey = job.Id.ToString();
+            var toRemove = _jobLinks
+                .Where(l => l.ChildId?.ToString() == jobKey || l.ParentId?.ToString() == jobKey)
+                .ToList();
+
+            foreach (var link in toRemove)
+            {
+                _profile.Base.Remove(JobLinksCollectionString, link);
+                _jobLinks.Remove(link);
+                var childKey = link.ChildId?.ToString();
+                if (!string.IsNullOrEmpty(childKey))
+                {
+                    _parentByChildId.Remove(childKey);
+                }
+            }
+        }
+
+        public bool HasChildJobs(IJob job)
+        {
+            if (job?.Id == null) return false;
+            var parentKey = job.Id.ToString();
+            return _jobList.Any(x =>
+                x.Id != null &&
+                _parentByChildId.TryGetValue(x.Id.ToString(), out var p) &&
+                p == parentKey);
+        }
+
+        public IEnumerable<IJob> GetChildJobs(IJob parent)
+        {
+            if (parent?.Id == null) return Enumerable.Empty<IJob>();
+            var parentKey = parent.Id.ToString();
+            return _jobList
+                .Where(x => x.Id != null && _parentByChildId.TryGetValue(x.Id.ToString(), out var p) && p == parentKey)
+                .ToArray();
+        }
+
+        public IJob GetParentJob(IJob child)
+        {
+            if (child?.Id == null) return null;
+            if (_parentByChildId.TryGetValue(child.Id.ToString(), out var parentKey))
+            {
+                return _jobList.FirstOrDefault(x => x.Id != null && x.Id.ToString() == parentKey);
+            }
+            return null;
+        }
+
+        public bool IsChildJob(IJob job)
+        {
+            return GetParentJob(job) != null;
+        }
+
+        public void LinkJobsToParent(IJob parent, IEnumerable<IJob> children)
+        {
+            if (parent?.Id == null || children == null) return;
+
+            // If parent itself is a child, attach to its root parent to avoid deep/cyclic trees
+            var rootParent = GetParentJob(parent) ?? parent;
+            var parentKey = rootParent.Id.ToString();
+
+            foreach (var child in children)
+            {
+                if (child?.Id == null) continue;
+                var childKey = child.Id.ToString();
+                if (childKey == parentKey) continue;
+
+                // Remove any existing parent link for this child
+                var existing = _jobLinks.Where(l => l.ChildId?.ToString() == childKey).ToList();
+                foreach (var oldLink in existing)
+                {
+                    _profile.Base.Remove(JobLinksCollectionString, oldLink);
+                    _jobLinks.Remove(oldLink);
+                }
+
+                // If child had its own children, re-parent them to rootParent
+                var grandchildren = _jobLinks.Where(l => l.ParentId?.ToString() == childKey).ToList();
+                foreach (var gc in grandchildren)
+                {
+                    _profile.Base.Remove(JobLinksCollectionString, gc);
+                    _jobLinks.Remove(gc);
+
+                    var newGcLink = new JobLink { ParentId = rootParent.Id, ChildId = gc.ChildId };
+                    if (_profile.Base.Add(JobLinksCollectionString, newGcLink))
+                    {
+                        _jobLinks.Add(newGcLink);
+                        var gcKey = gc.ChildId?.ToString();
+                        if (!string.IsNullOrEmpty(gcKey))
+                            _parentByChildId[gcKey] = parentKey;
+                    }
+                }
+
+                var link = new JobLink { ParentId = rootParent.Id, ChildId = child.Id };
+                if (_profile.Base.Add(JobLinksCollectionString, link))
+                {
+                    _jobLinks.Add(link);
+                    _parentByChildId[childKey] = parentKey;
+                }
+            }
+
+            OnJobsAdd(this, _jobList);
+        }
+
+        public void UnlinkFromParent(IJob child)
+        {
+            if (child?.Id == null) return;
+            var childKey = child.Id.ToString();
+            var toRemove = _jobLinks.Where(l => l.ChildId?.ToString() == childKey).ToList();
+            if (toRemove.Count == 0) return;
+
+            foreach (var link in toRemove)
+            {
+                _profile.Base.Remove(JobLinksCollectionString, link);
+                _jobLinks.Remove(link);
+            }
+            _parentByChildId.Remove(childKey);
+
+            OnJobsAdd(this, _jobList);
+        }
+
+        public void CreateSubJob(IJob parent)
+        {
+            if (parent == null) return;
+            var rootParent = GetParentJob(parent) ?? parent;
+
+            var job = Factory.CreateJob(_profile);
+            job.Number = rootParent.Number;
+            job.Customer = rootParent.Customer;
+            job.CategoryId = rootParent.CategoryId;
+
+            var jobParameters = new JobParameters(job);
+            using (var faw = new FormAddWork2(_profile, jobParameters, true))
+            {
+                faw.StartPosition = FormStartPosition.CenterParent;
+                if (faw.ShowDialog() == DialogResult.OK)
+                {
+                    _profile.Plugins.AfterJobChange(jobParameters);
+                    jobParameters.ApplyToJob();
+                    if (_profile.Jobs.AddJob(job))
+                    {
+                        LinkJobsToParent(rootParent, new[] { job });
+                    }
+                }
+                else
+                {
+                    _profile.Plugins.RemoveProcessesByJobId(job.Id);
                 }
             }
         }

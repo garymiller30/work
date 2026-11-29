@@ -49,5 +49,13 @@ namespace Interfaces
         void ApplyViewListFilterText(string text);
         void DublicateWithNewNumber(IJob job);
         void CreateManyJobsWithDialog();
+
+        bool HasChildJobs(IJob job);
+        IEnumerable<IJob> GetChildJobs(IJob parent);
+        IJob GetParentJob(IJob child);
+        bool IsChildJob(IJob job);
+        void LinkJobsToParent(IJob parent, IEnumerable<IJob> children);
+        void UnlinkFromParent(IJob child);
+        void CreateSubJob(IJob parent);
     }
 }

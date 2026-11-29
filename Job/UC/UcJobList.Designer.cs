@@ -32,7 +32,7 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UcJobList));
             toolStripContainer1 = new System.Windows.Forms.ToolStripContainer();
             toolStripMainScriptPanel = new System.Windows.Forms.ToolStrip();
-            objectListView_NewWorks = new BrightIdeasSoftware.ObjectListView();
+            objectListView_NewWorks = new BrightIdeasSoftware.TreeListView();
             olvColumn_Status = new BrightIdeasSoftware.OLVColumn();
             olvColumnProcess = new BrightIdeasSoftware.OLVColumn();
             olvColumn_Date = new BrightIdeasSoftware.OLVColumn();
@@ -377,7 +377,7 @@
 
         private System.Windows.Forms.ToolStripContainer toolStripContainer1;
         private System.Windows.Forms.ToolStrip toolStripMainScriptPanel;
-        private BrightIdeasSoftware.ObjectListView objectListView_NewWorks;
+        private BrightIdeasSoftware.TreeListView objectListView_NewWorks;
         private BrightIdeasSoftware.OLVColumn olvColumn_Status;
         private BrightIdeasSoftware.OLVColumn olvColumnProcess;
         private BrightIdeasSoftware.OLVColumn olvColumn_Date;
