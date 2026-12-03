@@ -82,20 +82,17 @@ namespace JobSpace.UserForms.PDF
 
         public FormPdfPersonalization(string? basePdfPath)
         {
+            _fontNames = new InstalledFontCollection()
+                .Families
+                .Select(x => x.Name)
+                .OrderBy(x => x)
+                .ToArray();
+
             InitializeComponent();
             _interactivePreviewTimer = new Timer(components) { Interval = 180 };
             _interactivePreviewTimer.Tick += InteractivePreviewTimerTick;
 
-            //FontManager.RefreshUserFonts();
-            //_fontNames = FontHelper.GetAllInstalledFontFaces()
-            //    .ToArray();
-
-            //colFont.Items.AddRange(_fontNames.Cast<object>().ToArray());
-            _fontNames = FontHelper.GetAvailableFontNames()
-                .ToArray();
-
-
-            colFont.Items.AddRange(_fontNames);
+            colFont.Items.AddRange(_fontNames.Cast<object>().ToArray());
 
 
             UpdateDataInfo();

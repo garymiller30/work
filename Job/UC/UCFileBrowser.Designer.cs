@@ -145,17 +145,20 @@ namespace JobSpace.UC
             // toolStripContainer1.BottomToolStripPanel
             // 
             toolStripContainer1.BottomToolStripPanel.Controls.Add(toolStripScriptPanel);
+            toolStripContainer1.BottomToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             // 
             // toolStripContainer1.ContentPanel
             // 
             toolStripContainer1.ContentPanel.AutoScroll = true;
             toolStripContainer1.ContentPanel.Controls.Add(sc_list);
             toolStripContainer1.ContentPanel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            toolStripContainer1.ContentPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(778, 253);
             // 
             // toolStripContainer1.LeftToolStripPanel
             // 
             toolStripContainer1.LeftToolStripPanel.Controls.Add(toolStripLeft);
+            toolStripContainer1.LeftToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripContainer1.Location = new System.Drawing.Point(0, 0);
             toolStripContainer1.Margin = new System.Windows.Forms.Padding(0);
             toolStripContainer1.Name = "toolStripContainer1";
@@ -163,6 +166,7 @@ namespace JobSpace.UC
             // toolStripContainer1.RightToolStripPanel
             // 
             toolStripContainer1.RightToolStripPanel.Controls.Add(toolStripPDF);
+            toolStripContainer1.RightToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripContainer1.Size = new System.Drawing.Size(830, 303);
             toolStripContainer1.TabIndex = 2;
             toolStripContainer1.Text = "toolStripContainer1";
@@ -170,6 +174,7 @@ namespace JobSpace.UC
             // toolStripContainer1.TopToolStripPanel
             // 
             toolStripContainer1.TopToolStripPanel.Controls.Add(toolStrip1);
+            toolStripContainer1.TopToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             // 
             // toolStripScriptPanel
             // 
@@ -177,6 +182,7 @@ namespace JobSpace.UC
             toolStripScriptPanel.Font = new System.Drawing.Font("Segoe UI", 9F);
             toolStripScriptPanel.Location = new System.Drawing.Point(3, 0);
             toolStripScriptPanel.Name = "toolStripScriptPanel";
+            toolStripScriptPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripScriptPanel.Size = new System.Drawing.Size(111, 25);
             toolStripScriptPanel.TabIndex = 0;
             // 
@@ -488,6 +494,7 @@ namespace JobSpace.UC
             toolStripLeft.Font = new System.Drawing.Font("Segoe UI", 9F);
             toolStripLeft.Location = new System.Drawing.Point(0, 3);
             toolStripLeft.Name = "toolStripLeft";
+            toolStripLeft.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripLeft.Size = new System.Drawing.Size(26, 111);
             toolStripLeft.TabIndex = 0;
             // 
@@ -497,6 +504,7 @@ namespace JobSpace.UC
             toolStripPDF.Font = new System.Drawing.Font("Segoe UI", 9F);
             toolStripPDF.Location = new System.Drawing.Point(0, 3);
             toolStripPDF.Name = "toolStripPDF";
+            toolStripPDF.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripPDF.Size = new System.Drawing.Size(26, 111);
             toolStripPDF.TabIndex = 0;
             // 
@@ -507,7 +515,8 @@ namespace JobSpace.UC
             toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripButton_Up, toolStripSeparator4, toolStripButton_Refresh, toolStripSeparator5, toolStripButton_NewFolder, toolStripSplitButton1, toolStripSeparator12, toolStripButtonCopyToClipboard, toolStripButtonCut, tsddb_paste, toolStripSplitButtonTrash, toolStripSeparator6, toolStripButtonCopyPathToClipboard, toolStripSeparator13, toolStripButtonFileInfo, toolStripButton_Custom, toolStripTextBox_Filter, toolStripButton_ClearFilter, toolStripSeparator11, tsb_preview, toolStripSeparator20, toolStripButtonSettings });
             toolStrip1.Location = new System.Drawing.Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new System.Drawing.Size(540, 25);
+            toolStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
+            toolStrip1.Size = new System.Drawing.Size(509, 25);
             toolStrip1.TabIndex = 1;
             toolStrip1.Text = "toolStrip1";
             // 
@@ -802,7 +811,7 @@ namespace JobSpace.UC
             statusStrip1.Location = new System.Drawing.Point(0, 333);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 16, 0);
-            statusStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.ManagerRenderMode;
+            statusStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             statusStrip1.Size = new System.Drawing.Size(833, 22);
             statusStrip1.TabIndex = 3;
             statusStrip1.Text = "statusStrip1";
@@ -839,6 +848,7 @@ namespace JobSpace.UC
             kryptonPanel1.Location = new System.Drawing.Point(0, 0);
             kryptonPanel1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             kryptonPanel1.Name = "kryptonPanel1";
+            kryptonPanel1.PaletteMode = Krypton.Toolkit.PaletteMode.ProfessionalSystem;
             kryptonPanel1.Size = new System.Drawing.Size(833, 355);
             kryptonPanel1.TabIndex = 6;
             // 

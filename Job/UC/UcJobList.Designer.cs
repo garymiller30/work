@@ -34,7 +34,6 @@
             toolStripMainScriptPanel = new System.Windows.Forms.ToolStrip();
             objectListView_NewWorks = new BrightIdeasSoftware.TreeListView();
             olvColumn_Status = new BrightIdeasSoftware.OLVColumn();
-            olvColumnProcess = new BrightIdeasSoftware.OLVColumn();
             olvColumn_Date = new BrightIdeasSoftware.OLVColumn();
             olvColumn_OrderNumber = new BrightIdeasSoftware.OLVColumn();
             olvColumn_Customer = new BrightIdeasSoftware.OLVColumn();
@@ -80,17 +79,20 @@
             // toolStripContainer1.BottomToolStripPanel
             // 
             toolStripContainer1.BottomToolStripPanel.Controls.Add(toolStripMainScriptPanel);
+            toolStripContainer1.BottomToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             // 
             // toolStripContainer1.ContentPanel
             // 
             toolStripContainer1.ContentPanel.Controls.Add(objectListView_NewWorks);
             toolStripContainer1.ContentPanel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            toolStripContainer1.ContentPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripContainer1.ContentPanel.Size = new System.Drawing.Size(844, 426);
             toolStripContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             // 
             // toolStripContainer1.LeftToolStripPanel
             // 
             toolStripContainer1.LeftToolStripPanel.Controls.Add(toolStripWorks);
+            toolStripContainer1.LeftToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripContainer1.Location = new System.Drawing.Point(0, 0);
             toolStripContainer1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             toolStripContainer1.Name = "toolStripContainer1";
@@ -106,13 +108,13 @@
             toolStripMainScriptPanel.Font = new System.Drawing.Font("Segoe UI", 9F);
             toolStripMainScriptPanel.Location = new System.Drawing.Point(3, 0);
             toolStripMainScriptPanel.Name = "toolStripMainScriptPanel";
+            toolStripMainScriptPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripMainScriptPanel.Size = new System.Drawing.Size(111, 25);
             toolStripMainScriptPanel.TabIndex = 0;
             // 
             // objectListView_NewWorks
             // 
             objectListView_NewWorks.AllColumns.Add(olvColumn_Status);
-            objectListView_NewWorks.AllColumns.Add(olvColumnProcess);
             objectListView_NewWorks.AllColumns.Add(olvColumn_Date);
             objectListView_NewWorks.AllColumns.Add(olvColumn_OrderNumber);
             objectListView_NewWorks.AllColumns.Add(olvColumn_Customer);
@@ -123,7 +125,7 @@
             objectListView_NewWorks.BorderStyle = System.Windows.Forms.BorderStyle.None;
             objectListView_NewWorks.CellEditActivation = BrightIdeasSoftware.ObjectListView.CellEditActivateMode.SingleClick;
             objectListView_NewWorks.CellEditUseWholeCell = false;
-            objectListView_NewWorks.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { olvColumn_Status, olvColumnProcess, olvColumn_Date, olvColumn_OrderNumber, olvColumn_Customer, olvColumnDescription, olvColumnNote, olvColumnCategories });
+            objectListView_NewWorks.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { olvColumn_Status, olvColumn_Date, olvColumn_OrderNumber, olvColumn_Customer, olvColumnDescription, olvColumnNote, olvColumnCategories });
             objectListView_NewWorks.ContextMenuStrip = contextMenuStrip_NewJob;
             objectListView_NewWorks.Dock = System.Windows.Forms.DockStyle.Fill;
             objectListView_NewWorks.FullRowSelect = true;
@@ -145,6 +147,7 @@
             objectListView_NewWorks.UseSubItemCheckBoxes = true;
             objectListView_NewWorks.UseTranslucentSelection = true;
             objectListView_NewWorks.View = System.Windows.Forms.View.Details;
+            objectListView_NewWorks.VirtualMode = true;
             objectListView_NewWorks.CanDrop += ObjectListView_NewWorks_CanDrop;
             objectListView_NewWorks.CellEditFinishing += ObjectListView_NewWorks_CellEditFinishing;
             objectListView_NewWorks.Dropped += ObjectListView_NewWorks_Dropped;
@@ -158,15 +161,6 @@
             olvColumn_Status.IsEditable = false;
             olvColumn_Status.Text = "Статус";
             olvColumn_Status.UseInitialLetterForGroup = true;
-            // 
-            // olvColumnProcess
-            // 
-            olvColumnProcess.AspectName = "ProgressValue";
-            olvColumnProcess.CellEditUseWholeCell = true;
-            olvColumnProcess.IsEditable = false;
-            olvColumnProcess.Text = "Прогрес";
-            olvColumnProcess.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            olvColumnProcess.UseInitialLetterForGroup = true;
             // 
             // olvColumn_Date
             // 
@@ -321,6 +315,7 @@
             toolStripWorks.Font = new System.Drawing.Font("Segoe UI", 9F);
             toolStripWorks.Location = new System.Drawing.Point(0, 3);
             toolStripWorks.Name = "toolStripWorks";
+            toolStripWorks.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             toolStripWorks.Size = new System.Drawing.Size(26, 111);
             toolStripWorks.TabIndex = 0;
             // 
@@ -379,7 +374,6 @@
         private System.Windows.Forms.ToolStrip toolStripMainScriptPanel;
         private BrightIdeasSoftware.TreeListView objectListView_NewWorks;
         private BrightIdeasSoftware.OLVColumn olvColumn_Status;
-        private BrightIdeasSoftware.OLVColumn olvColumnProcess;
         private BrightIdeasSoftware.OLVColumn olvColumn_Date;
         private BrightIdeasSoftware.OLVColumn olvColumn_OrderNumber;
         private BrightIdeasSoftware.OLVColumn olvColumn_Customer;

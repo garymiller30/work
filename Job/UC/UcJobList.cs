@@ -57,7 +57,7 @@ namespace JobSpace.UC
             objectListView_NewWorks.ChildrenGetter = x => x is IJob job ? _profile.Jobs.GetChildJobs(job) : Enumerable.Empty<IJob>();
 
             olvColumn_Status.ImageGetter += ImageGetter;
-            olvColumnProcess.Renderer = new BarRenderer(0, 100);
+
             InitSubJobMenuItems();
 
             if (_profile.MenuManagers == null || _profile.MenuManagers.IsInitialized == false)
@@ -493,12 +493,16 @@ namespace JobSpace.UC
 
         public void ApplyViewFilter(IJob job)
         {
+            // Підзамовлення не фільтруються по статусу — вони завжди видимі
+            // разом зі своїм батьківським замовленням
+            if (_profile.Jobs.IsChildJob(job))
+                return;
+
             var visibleStatuses = _profile.StatusManager.GetEnabledViewStatuses();
             if (!visibleStatuses.Contains(job.StatusCode))
             {
                 objectListView_NewWorks.RemoveObject(job);
             }
-
         }
         #endregion
 
@@ -784,7 +788,13 @@ namespace JobSpace.UC
         {
             e.Item.ForeColor = ThemeController.Fore;
             e.Item.BackColor = ThemeController.Back;
+            //TODO: подумати над тим, щоб зробити плагін для форматування рядків у списку робіт з урахуванням групування робіт. Поки що плагін не підтримує групування, тому викликаємо його тільки для рядків без підзамовлень.
             _profile.Plugins?.JobListFormatRow(e.Item);
+
+            if (e.Model is IJob job && _profile.Jobs.HasChildJobs(job))
+            {
+                e.Item.ForeColor = ThemeController.OrderListGroupJob;
+            }
         }
 
 

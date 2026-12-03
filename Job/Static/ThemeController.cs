@@ -16,6 +16,7 @@ namespace JobSpace.Static
         public static Color Fore { get; set; } = Color.Black;
         public static Color HeaderBack { get; set; } = Color.White;
         public static Color HeaderFore { get; set;} = Color.Black;
+        public static Color OrderListGroupJob { get; internal set; } = Color.Blue;
 
         public static event EventHandler ThemeChanged = delegate{ };
 

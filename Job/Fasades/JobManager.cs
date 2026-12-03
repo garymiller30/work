@@ -753,10 +753,37 @@ namespace JobSpace.Fasades
 
         public void ApplyViewListFilterStatuses(int[] statuses)
         {
-            var orders = _profile.Base.ApplyViewFilterStatuses(statuses);
-            _jobList = orders.ToList();
-            LoadJobLinks();
-            OnJobsAdd(this, orders);
+            // Завантажуємо з бази замовлення, що підпадають під фільтр
+            var filteredOrders = _profile.Base.ApplyViewFilterStatuses(statuses).ToList();
+
+            // Додатково підтягуємо підзамовлення, що не потрапили у фільтр,
+            // але їхнє батьківське замовлення є у відфільтрованому списку.
+            // Підзамовлення фільтрується лише по-батьківські (логіка на рівні UI).
+            LoadJobLinks(); // оновлюємо зв'язки для поточного стану
+
+            var filteredIds = new HashSet<string>(filteredOrders.Select(j => j.Id.ToString()), StringComparer.Ordinal);
+
+            // Знаходимо Id підзамовлень, чиї батьки є у відфільтрованому списку,
+            // але самі підзамовлення не потрапили у фільтр через інший статус
+            var missingChildIds = _jobLinks
+                .Where(l => filteredIds.Contains(l.ParentId?.ToString()) &&
+                            !filteredIds.Contains(l.ChildId?.ToString()))
+                .Select(l => l.ChildId?.ToString())
+                .Where(id => id != null)
+                .ToList();
+
+            if (missingChildIds.Count > 0)
+            {
+                var allJobs = _profile.Base.GetCollection<Job>(CollectionString);
+                var extraChildren = allJobs
+                    .Where(j => missingChildIds.Contains(j.Id?.ToString()))
+                    .Cast<IJob>()
+                    .ToList();
+                filteredOrders.AddRange(extraChildren);
+            }
+
+            _jobList = filteredOrders;
+            OnJobsAdd(this, _jobList);
         }
 
         public void ApplyViewListFilterDate(DateTime date)

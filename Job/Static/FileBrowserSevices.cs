@@ -1,5 +1,4 @@
 ﻿using BackgroundTaskServiceLib;
-using Google.Apis.Drive.v3.Data;
 using ImageMagick;
 using Interfaces;
 using Interfaces.Profile;
