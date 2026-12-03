@@ -31,6 +31,12 @@
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormGetTrimBox));
             this.kryptonPanel1 = new Krypton.Toolkit.KryptonPanel();
+            this.groupBoxPreview = new System.Windows.Forms.GroupBox();
+            this.labelPreviewDetails = new System.Windows.Forms.Label();
+            this.buttonNextPage = new System.Windows.Forms.Button();
+            this.labelPageNav = new System.Windows.Forms.Label();
+            this.buttonPrevPage = new System.Windows.Forms.Button();
+            this.pictureBoxPreview = new System.Windows.Forms.PictureBox();
             this.buttonOk = new Krypton.Toolkit.KryptonButton();
             this.kryptonGroupBox1 = new Krypton.Toolkit.KryptonGroupBox();
             this.ucSelectStandartPageFormat1 = new JobSpace.UC.UcSelectStandartPageFormat();
@@ -60,6 +66,8 @@
             this.formGetTrimBoxBindingSource = new System.Windows.Forms.BindingSource(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.kryptonPanel1)).BeginInit();
             this.kryptonPanel1.SuspendLayout();
+            this.groupBoxPreview.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBoxPreview)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.kryptonGroupBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.kryptonGroupBox1.Panel)).BeginInit();
             this.kryptonGroupBox1.Panel.SuspendLayout();
@@ -78,12 +86,91 @@
             // 
             // kryptonPanel1
             // 
+            this.kryptonPanel1.Controls.Add(this.groupBoxPreview);
             this.kryptonPanel1.Controls.Add(this.buttonOk);
             this.kryptonPanel1.Controls.Add(this.kryptonGroupBox1);
+            this.kryptonPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.kryptonPanel1.Location = new System.Drawing.Point(0, 0);
             this.kryptonPanel1.Name = "kryptonPanel1";
-            this.kryptonPanel1.Size = new System.Drawing.Size(427, 326);
+            this.kryptonPanel1.Size = new System.Drawing.Size(840, 380);
             this.kryptonPanel1.TabIndex = 6;
+            // 
+            // groupBoxPreview
+            // 
+            this.groupBoxPreview.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.groupBoxPreview.Controls.Add(this.labelPreviewDetails);
+            this.groupBoxPreview.Controls.Add(this.buttonNextPage);
+            this.groupBoxPreview.Controls.Add(this.labelPageNav);
+            this.groupBoxPreview.Controls.Add(this.buttonPrevPage);
+            this.groupBoxPreview.Controls.Add(this.pictureBoxPreview);
+            this.groupBoxPreview.Location = new System.Drawing.Point(432, 3);
+            this.groupBoxPreview.Name = "groupBoxPreview";
+            this.groupBoxPreview.Size = new System.Drawing.Size(396, 365);
+            this.groupBoxPreview.TabIndex = 7;
+            this.groupBoxPreview.TabStop = false;
+            this.groupBoxPreview.Text = "Попередній перегляд";
+            // 
+            // labelPreviewDetails
+            // 
+            this.labelPreviewDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.labelPreviewDetails.AutoEllipsis = true;
+            this.labelPreviewDetails.ForeColor = System.Drawing.Color.DimGray;
+            this.labelPreviewDetails.Location = new System.Drawing.Point(150, 333);
+            this.labelPreviewDetails.Name = "labelPreviewDetails";
+            this.labelPreviewDetails.Size = new System.Drawing.Size(236, 24);
+            this.labelPreviewDetails.TabIndex = 4;
+            this.labelPreviewDetails.Text = "...";
+            this.labelPreviewDetails.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // buttonNextPage
+            // 
+            this.buttonNextPage.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.buttonNextPage.Location = new System.Drawing.Point(110, 332);
+            this.buttonNextPage.Name = "buttonNextPage";
+            this.buttonNextPage.Size = new System.Drawing.Size(32, 26);
+            this.buttonNextPage.TabIndex = 3;
+            this.buttonNextPage.Text = "▶";
+            this.buttonNextPage.UseVisualStyleBackColor = true;
+            this.buttonNextPage.Click += new System.EventHandler(this.buttonNextPage_Click);
+            // 
+            // labelPageNav
+            // 
+            this.labelPageNav.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.labelPageNav.Location = new System.Drawing.Point(44, 332);
+            this.labelPageNav.Name = "labelPageNav";
+            this.labelPageNav.Size = new System.Drawing.Size(62, 26);
+            this.labelPageNav.TabIndex = 2;
+            this.labelPageNav.Text = "1 / 1";
+            this.labelPageNav.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // buttonPrevPage
+            // 
+            this.buttonPrevPage.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.buttonPrevPage.Location = new System.Drawing.Point(8, 332);
+            this.buttonPrevPage.Name = "buttonPrevPage";
+            this.buttonPrevPage.Size = new System.Drawing.Size(32, 26);
+            this.buttonPrevPage.TabIndex = 1;
+            this.buttonPrevPage.Text = "◀";
+            this.buttonPrevPage.UseVisualStyleBackColor = true;
+            this.buttonPrevPage.Click += new System.EventHandler(this.buttonPrevPage_Click);
+            // 
+            // pictureBoxPreview
+            // 
+            this.pictureBoxPreview.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pictureBoxPreview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(235)))), ((int)(((byte)(235)))));
+            this.pictureBoxPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBoxPreview.Location = new System.Drawing.Point(8, 19);
+            this.pictureBoxPreview.Name = "pictureBoxPreview";
+            this.pictureBoxPreview.Size = new System.Drawing.Size(380, 307);
+            this.pictureBoxPreview.TabIndex = 0;
+            this.pictureBoxPreview.TabStop = false;
+            this.pictureBoxPreview.Paint += new System.Windows.Forms.PaintEventHandler(this.pictureBoxPreview_Paint);
+            this.pictureBoxPreview.Resize += new System.EventHandler(this.pictureBoxPreview_Resize);
             // 
             // buttonOk
             // 
@@ -197,6 +284,7 @@
             0});
             this.numericUpDownWidth.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownWidth.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownWidth.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // numericUpDownByBleeds
             // 
@@ -218,6 +306,7 @@
             0});
             this.numericUpDownByBleeds.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownByBleeds.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownByBleeds.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // numericUpDownHeight
             // 
@@ -239,6 +328,7 @@
             0});
             this.numericUpDownHeight.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownHeight.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownHeight.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // radioButtonBySpread
             // 
@@ -247,6 +337,7 @@
             this.radioButtonBySpread.Size = new System.Drawing.Size(92, 20);
             this.radioButtonBySpread.TabIndex = 5;
             this.radioButtonBySpread.Values.Text = "розворотом";
+            this.radioButtonBySpread.CheckedChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // panel1
             // 
@@ -283,6 +374,7 @@
             0});
             this.numericUpDownBottom.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownBottom.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownBottom.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // numericUpDownOutside
             // 
@@ -304,6 +396,7 @@
             0});
             this.numericUpDownOutside.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownOutside.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownOutside.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // kryptonLabel6
             // 
@@ -328,6 +421,7 @@
             this.numericUpDownInside.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.numericUpDownInside.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownInside.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownInside.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // numericUpDownTop
             // 
@@ -349,6 +443,7 @@
             0});
             this.numericUpDownTop.Click += new System.EventHandler(this.numericUpDownWidth_Enter);
             this.numericUpDownTop.Enter += new System.EventHandler(this.numericUpDownWidth_Enter);
+            this.numericUpDownTop.ValueChanged += new System.EventHandler(this.UpdatePreview_Event);
             // 
             // kryptonLabel5
             // 
@@ -419,17 +514,20 @@
             this.AcceptButton = this.buttonOk;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(426, 326);
+            this.ClientSize = new System.Drawing.Size(840, 380);
             this.Controls.Add(this.kryptonPanel1);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
+            this.MaximizeBox = true;
             this.MinimizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(856, 419);
             this.Name = "FormGetTrimBox";
             this.ShowIcon = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Set TrimBox";
             ((System.ComponentModel.ISupportInitialize)(this.kryptonPanel1)).EndInit();
             this.kryptonPanel1.ResumeLayout(false);
+            this.groupBoxPreview.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBoxPreview)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.kryptonGroupBox1.Panel)).EndInit();
             this.kryptonGroupBox1.Panel.ResumeLayout(false);
             this.kryptonGroupBox1.Panel.PerformLayout();
@@ -479,5 +577,11 @@
         private System.Windows.Forms.BindingSource formGetTrimBoxBindingSource;
         private Krypton.Toolkit.KryptonButton kryptonButtonExChange;
         private UC.UcSelectStandartPageFormat ucSelectStandartPageFormat1;
+        private System.Windows.Forms.GroupBox groupBoxPreview;
+        private System.Windows.Forms.PictureBox pictureBoxPreview;
+        private System.Windows.Forms.Button buttonPrevPage;
+        private System.Windows.Forms.Label labelPageNav;
+        private System.Windows.Forms.Button buttonNextPage;
+        private System.Windows.Forms.Label labelPreviewDetails;
     }
 }
