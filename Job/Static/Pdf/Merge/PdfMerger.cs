@@ -13,7 +13,7 @@ namespace JobSpace.Static.Pdf.Merge
     [PdfTool("З'єднати", "з'єднати вибрані файли в один",Description ="З'єднати вибрані файли в один PDF",Icon ="merge",IsBackgroundTask = true,Order = 3)]
     public class PdfMerger : IPdfTool
     {
-        List<string> files = new List<string>();
+        private List<List<string>> _fileGroups = new List<List<string>>();
 
         public bool Configure(PdfJobContext context)
         {
@@ -21,9 +21,12 @@ namespace JobSpace.Static.Pdf.Merge
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
-                    files = form.ConvertFiles.Select(x=>x.FullName).ToList();
+                    _fileGroups = form.ConvertFileGroups
+                        .Select(g => g.Select(x => x.FullName).ToList())
+                        .Where(g => g.Any())
+                        .ToList();
 
-                    return files.Any() ? true : false;
+                    return _fileGroups.Any();
                 }
             }
             return false;
@@ -31,7 +34,14 @@ namespace JobSpace.Static.Pdf.Merge
 
         public void Execute(PdfJobContext context)
         {
+            foreach (var group in _fileGroups)
+            {
+                MergeGroup(group);
+            }
+        }
 
+        private static void MergeGroup(List<string> files)
+        {
             string? directory = files.Any() ? Path.GetDirectoryName(files[0]) : null;
 
             if (string.IsNullOrEmpty(directory)) return;
@@ -46,7 +56,6 @@ namespace JobSpace.Static.Pdf.Merge
 
                 foreach (string file in files)
                 {
-
                     string fileExt = Path.GetExtension(file);
 
                     if (fileExt.Equals(".pdf", System.StringComparison.InvariantCultureIgnoreCase))
