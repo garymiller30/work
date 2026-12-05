@@ -2,6 +2,7 @@
 using Interfaces.Plugins;
 using JobSpace.Dlg;
 using JobSpace.Static.Pdf.Common;
+using JobSpace.Static.Pdf.Manipulation.Repeat.Pages;
 using PDFlib_dotnet;
 using System;
 using System.IO;
@@ -12,7 +13,7 @@ namespace JobSpace.Static.Pdf.Manipulation.Repeat.Document
     [PdfTool("Маніпуляції з файлом", "Повторити документ (123-123-123)",Description ="повторити/дублювати документ вказану кількість разів (123-123-123)",Icon = "duplicate_document",Order =5)]
     public class PdfRepeatDocument : IPdfTool
     {
-        PdfRepeatDocumentParams _params;
+        PdfRepeatPagesParams _params;
 
         public bool Configure(PdfJobContext context)
         {
@@ -20,7 +21,7 @@ namespace JobSpace.Static.Pdf.Manipulation.Repeat.Document
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
-                    _params = new PdfRepeatDocumentParams { Count = form.CountPages };
+                    _params = form.Params;
                     return true;
                 }
             }
@@ -52,7 +53,23 @@ namespace JobSpace.Static.Pdf.Manipulation.Repeat.Document
                     if (p.begin_document(outfile, "optimize=true") == -1)
                         throw new Exception("Error: " + p.get_errmsg());
 
-                    for (int i = 0; i < _params.Count; i++)
+                    int count = _params.Count;
+                    if (_params.Mode == PdfRepeatPagesMode.RepeatFromFileName)
+                    {
+                        var fileName = Path.GetFileNameWithoutExtension(filePath);
+                        var parts = fileName.Split('#');
+                        if (parts.Length > 1 && int.TryParse(parts[parts.Length - 1], out int parsedCount))
+                        {
+                            count = parsedCount;
+                        }
+                        else
+                        {
+                            MessageBox.Show($"Не вдалося визначити кількість повторів з імені файлу: {fileName}. Використовується значення за замовчуванням: {count}");
+                        }
+                    }
+
+
+                    for (int i = 0; i < count; i++)
                     {
                         for (int j = 0; j < page_count; j++)
                         {
