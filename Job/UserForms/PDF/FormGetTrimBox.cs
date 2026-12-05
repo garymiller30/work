@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Krypton.Toolkit;
 using Interfaces;
@@ -22,6 +24,9 @@ namespace JobSpace.UserForms
         private int _currentPageIdx = 0;
         private int _totalPages = 1;
         private readonly Dictionary<int, Bitmap> _previewCache = new();
+        private readonly HashSet<int> _loadingPages = new();
+        private readonly HashSet<int> _failedPages = new();
+        private readonly CancellationTokenSource _cts = new();
         private bool _isInitializing = false;
 
         public FormGetTrimBox()
@@ -44,14 +49,23 @@ namespace JobSpace.UserForms
                 _isInitializing = false;
             }
 
-            LoadPagesInfo();
+            InitPlaceholderPageInfo();
             UpdatePageNav();
-            UpdatePreview();
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            _ = LoadPagesInfoAsync();
+            TriggerLoadPageBitmap(_currentPageIdx);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
+            _cts.Cancel();
+            _cts.Dispose();
+
             foreach (var bmp in _previewCache.Values)
             {
                 bmp?.Dispose();
@@ -59,17 +73,9 @@ namespace JobSpace.UserForms
             _previewCache.Clear();
         }
 
-        private void LoadPagesInfo()
+        private void InitPlaceholderPageInfo()
         {
-            if (InfoExt?.FileInfo == null) return;
-
-            var pages = PdfHelper.GetPagesInfo(InfoExt.FileInfo.FullName);
-            if (pages != null && pages.Count > 0)
-            {
-                _pagesInfo = pages;
-                _totalPages = pages.Count;
-            }
-            else if (InfoExt.Format.Width > 0 && InfoExt.Format.Height > 0)
+            if (InfoExt?.Format.Width > 0 && InfoExt.Format.Height > 0)
             {
                 var mediaBox = new Box
                 {
@@ -81,6 +87,40 @@ namespace JobSpace.UserForms
                     new PdfPageInfo { Mediabox = mediaBox, Trimbox = mediaBox }
                 };
                 _totalPages = 1;
+            }
+        }
+
+        private async Task LoadPagesInfoAsync()
+        {
+            if (InfoExt?.FileInfo == null) return;
+
+            var token = _cts.Token;
+            string filePath = InfoExt.FileInfo.FullName;
+
+            try
+            {
+                var pages = await Task.Run(() =>
+                {
+                    if (token.IsCancellationRequested) return null;
+                    return PdfHelper.GetPagesInfo(filePath);
+                }, token);
+
+                if (IsDisposed || token.IsCancellationRequested) return;
+
+                if (pages != null && pages.Count > 0)
+                {
+                    _pagesInfo = pages;
+                    _totalPages = pages.Count;
+                    UpdatePageNav();
+                    UpdatePreview();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                Logger.Log.Error(null, "FormGetTrimBox.LoadPagesInfoAsync", ex.Message);
             }
         }
 
@@ -106,6 +146,7 @@ namespace JobSpace.UserForms
             {
                 _currentPageIdx--;
                 UpdatePageNav();
+                TriggerLoadPageBitmap(_currentPageIdx);
                 UpdatePreview();
             }
         }
@@ -116,6 +157,7 @@ namespace JobSpace.UserForms
             {
                 _currentPageIdx++;
                 UpdatePageNav();
+                TriggerLoadPageBitmap(_currentPageIdx);
                 UpdatePreview();
             }
         }
@@ -127,34 +169,80 @@ namespace JobSpace.UserForms
             buttonNextPage.Enabled = _currentPageIdx < _totalPages - 1;
         }
 
-        private Bitmap? GetPageBitmap(int pageIdx)
+        private void TriggerLoadPageBitmap(int pageIdx)
         {
-            if (_previewCache.TryGetValue(pageIdx, out var cached))
-                return cached;
+            if (InfoExt == null) return;
+            if (_previewCache.ContainsKey(pageIdx) || _loadingPages.Contains(pageIdx) || _failedPages.Contains(pageIdx))
+                return;
 
-            if (InfoExt == null) return null;
+            _ = LoadPageBitmapAsync(pageIdx);
+        }
 
+        private async Task LoadPageBitmapAsync(int pageIdx)
+        {
+            if (InfoExt == null) return;
+            var token = _cts.Token;
+            if (token.IsCancellationRequested) return;
+
+            _loadingPages.Add(pageIdx);
+            UpdatePreview();
+
+            Bitmap? loadedBmp = null;
             try
             {
-                var img = FileBrowserSevices.File_GetPreview(InfoExt, pageIdx, 100);
-                if (img is Bitmap bmp)
+                var fsi = InfoExt;
+                loadedBmp = await Task.Run(() =>
                 {
-                    _previewCache[pageIdx] = bmp;
-                    return bmp;
-                }
-                if (img != null)
+                    if (token.IsCancellationRequested) return null;
+                    var img = FileBrowserSevices.File_GetPreview(fsi, pageIdx, 100);
+                    if (img is Bitmap bmp)
+                        return bmp;
+                    if (img != null)
+                    {
+                        var converted = new Bitmap(img);
+                        img.Dispose();
+                        return converted;
+                    }
+                    return null;
+                }, token);
+
+                if (IsDisposed || token.IsCancellationRequested)
                 {
-                    var converted = new Bitmap(img);
-                    img.Dispose();
-                    _previewCache[pageIdx] = converted;
-                    return converted;
+                    loadedBmp?.Dispose();
+                    return;
                 }
+
+                _loadingPages.Remove(pageIdx);
+                if (loadedBmp != null)
+                {
+                    _previewCache[pageIdx] = loadedBmp;
+                }
+                else
+                {
+                    _failedPages.Add(pageIdx);
+                }
+
+                if (pageIdx == _currentPageIdx)
+                {
+                    UpdatePreview();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                loadedBmp?.Dispose();
             }
             catch (Exception ex)
             {
-                Logger.Log.Error(null, "FormGetTrimBox.GetPageBitmap", ex.Message);
+                loadedBmp?.Dispose();
+                if (!IsDisposed && !token.IsCancellationRequested)
+                {
+                    _loadingPages.Remove(pageIdx);
+                    _failedPages.Add(pageIdx);
+                    Logger.Log.Error(null, "FormGetTrimBox.LoadPageBitmapAsync", ex.Message);
+                    if (pageIdx == _currentPageIdx)
+                        UpdatePreview();
+                }
             }
-            return null;
         }
 
         private (double xMm, double yMm, double wMm, double hMm) CalculateTrimBoxMm(double mediaW, double mediaH)
@@ -242,14 +330,20 @@ namespace JobSpace.UserForms
 
             g.FillRectangle(Brushes.White, mediaRect);
 
-            Bitmap? pageBmp = GetPageBitmap(_currentPageIdx);
-            if (pageBmp != null)
+            if (_previewCache.TryGetValue(_currentPageIdx, out var pageBmp) && pageBmp != null)
             {
                 var prevClip = g.Clip;
                 g.SetClip(mediaRect);
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.DrawImage(pageBmp, mediaRect);
                 g.Clip = prevClip;
+            }
+            else if (_loadingPages.Contains(_currentPageIdx))
+            {
+                using var loadingFont = new Font(Font.FontFamily, 9f, FontStyle.Regular);
+                using var loadingBrush = new SolidBrush(System.Drawing.Color.FromArgb(130, 130, 130));
+                using var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                g.DrawString("Завантаження прев'ю...", loadingFont, loadingBrush, mediaRect, sf);
             }
 
             // Затемнення зони за межами TrimBox

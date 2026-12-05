@@ -27,17 +27,36 @@ namespace JobSpace.UserForms.PDF
             }
         }
 
+        private sealed class GroupingRearrangingDropSink : RearrangingDropSink
+        {
+            private readonly Action<ModelDropEventArgs> _onModelDropped;
+
+            public GroupingRearrangingDropSink(Action<ModelDropEventArgs> onModelDropped) : base(false)
+            {
+                _onModelDropped = onModelDropped;
+            }
+
+            protected override void OnModelDropped(ModelDropEventArgs args)
+            {
+                // Rearrange the underlying list ourselves instead of calling RearrangingDropSink.OnModelDropped,
+                // because ObjectListView.MoveObjects does not preserve groups when ShowGroups = true.
+                _onModelDropped(args);
+            }
+        }
+
         public IEnumerable<IFileSystemInfoExt> ConvertFiles = Array.Empty<IFileSystemInfoExt>();
         public IEnumerable<IEnumerable<IFileSystemInfoExt>> ConvertFileGroups { get; private set; } = Array.Empty<IEnumerable<IFileSystemInfoExt>>();
+        private List<MergeFileItem> _orderedItems = new List<MergeFileItem>();
 
         public FormList()
         {
             InitializeComponent();
 
             objectListView1.DragSource = new SimpleDragSource();
-            objectListView1.DropSink = new RearrangingDropSink(false);
+            objectListView1.DropSink = new GroupingRearrangingDropSink(OnAfterModelDropped);
 
             objectListView1.ShowGroups = true;
+            objectListView1.SortGroupItemsByPrimaryColumn = false;
             objectListView1.AlwaysGroupByColumn = olvColumnGroup;
             objectListView1.AlwaysGroupBySortOrder = SortOrder.Ascending;
             objectListView1.Sorting = SortOrder.None;
@@ -45,7 +64,6 @@ namespace JobSpace.UserForms.PDF
             olvColumnGroup.GroupKeyGetter = obj => ((MergeFileItem)obj).GroupId;
             olvColumnGroup.GroupKeyToTitleConverter = key => $"Група {key}";
             objectListView1.AboutToCreateGroups += ObjectListView1_AboutToCreateGroups;
-            objectListView1.ModelDropped += ObjectListView1_ModelDropped;
 
             DialogResult = DialogResult.Cancel;
         }
@@ -87,37 +105,37 @@ namespace JobSpace.UserForms.PDF
             }
         }
 
-        private void NormalizeGroupIds()
-        {
-            var items = GetItems();
-            if (items.Count == 0) return;
-
-            var mapping = new Dictionary<int, int>();
-            int nextId = 1;
-            foreach (var id in items.Select(x => x.GroupId).Distinct().OrderBy(x => x))
-            {
-                mapping[id] = nextId++;
-            }
-
-            foreach (var item in items)
-            {
-                item.GroupId = mapping[item.GroupId];
-            }
-        }
-
         private void RefreshGroups()
         {
-            NormalizeGroupIds();
-            objectListView1.BuildGroups();
-            objectListView1.Refresh();
+            var selected = objectListView1.SelectedObjects?.Cast<MergeFileItem>().ToList();
+            ApplyOrderedItems(GetItems(), selected);
         }
 
         private void ObjectListView1_AboutToCreateGroups(object? sender, CreateGroupsEventArgs e)
         {
             if (e.Groups == null) return;
 
+            var indexMap = new Dictionary<MergeFileItem, int>(_orderedItems.Count);
+            for (int i = 0; i < _orderedItems.Count; i++)
+            {
+                indexMap[_orderedItems[i]] = i;
+            }
+
             foreach (OLVGroup group in e.Groups)
             {
+                if (group.Items.Count > 0 && indexMap.Count > 0)
+                {
+                    var sortedGroupItems = group.Items
+                        .OrderBy(lvItem => lvItem.RowObject is MergeFileItem m && indexMap.TryGetValue(m, out int idx) ? idx : int.MaxValue)
+                        .ToList();
+
+                    group.Items.Clear();
+                    foreach (var lvItem in sortedGroupItems)
+                    {
+                        group.Items.Add(lvItem);
+                    }
+                }
+
                 if (group.Items.Count > 0 && group.Items[0].RowObject is MergeFileItem firstItem)
                 {
                     string mergedName = $"{Path.GetFileNameWithoutExtension(firstItem.Name)}_merged.pdf";
@@ -126,24 +144,75 @@ namespace JobSpace.UserForms.PDF
             }
         }
 
-        private void ObjectListView1_ModelDropped(object? sender, ModelDropEventArgs e)
+        private void OnAfterModelDropped(ModelDropEventArgs e)
         {
-            if (e.TargetModel is MergeFileItem targetItem && e.SourceModels != null)
+            if (e.TargetModel is not MergeFileItem targetItem || e.SourceModels == null)
             {
-                foreach (var obj in e.SourceModels)
+                return;
+            }
+
+            var sourceItems = e.SourceModels.OfType<MergeFileItem>().ToList();
+            if (sourceItems.Count == 0 || sourceItems.Contains(targetItem))
+            {
+                return;
+            }
+
+            var items = GetItems();
+            foreach (var sourceItem in sourceItems)
+            {
+                sourceItem.GroupId = targetItem.GroupId;
+                items.Remove(sourceItem);
+            }
+
+            int targetIndex = items.IndexOf(targetItem);
+            if (targetIndex < 0)
+            {
+                items.AddRange(sourceItems);
+            }
+            else
+            {
+                if (e.DropTargetLocation == DropTargetLocation.BelowItem)
                 {
-                    if (obj is MergeFileItem sourceItem)
-                    {
-                        sourceItem.GroupId = targetItem.GroupId;
-                    }
+                    targetIndex++;
                 }
-                RefreshGroups();
+                items.InsertRange(targetIndex, sourceItems);
+            }
+
+            ApplyOrderedItems(items, sourceItems);
+        }
+
+        private void ApplyOrderedItems(List<MergeFileItem> items, IEnumerable<MergeFileItem>? selectedItems = null)
+        {
+            if (items.Count > 0)
+            {
+                var mapping = new Dictionary<int, int>();
+                int nextId = 1;
+                foreach (int id in items.Select(x => x.GroupId).Distinct().OrderBy(x => x))
+                {
+                    mapping[id] = nextId++;
+                }
+
+                foreach (var item in items)
+                {
+                    item.GroupId = mapping[item.GroupId];
+                }
+            }
+
+            _orderedItems = items.OrderBy(x => x.GroupId).ToList();
+            objectListView1.SetObjects(_orderedItems);
+
+            if (selectedItems != null)
+            {
+                objectListView1.SelectedObjects = selectedItems.ToList();
             }
         }
 
         private void objectListView1_CanDrop(object sender, OlvDropEventArgs e)
         {
-            e.Effect = DragDropEffects.Copy;
+            if (e.DragEventArgs?.Data != null && e.DragEventArgs.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effect = DragDropEffects.Copy;
+            }
         }
 
         private void objectListView1_DragEnter(object sender, DragEventArgs e)
