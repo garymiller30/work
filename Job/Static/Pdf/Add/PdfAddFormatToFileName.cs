@@ -25,8 +25,30 @@ namespace JobSpace.Static.Pdf.Create
 
             foreach (var file in context.InputFiles)
             {
-                var info = PdfHelper.GetPageInfo(file.FileInfo.FullName);
-                string newFileName = $"{Path.GetFileNameWithoutExtension(file.FileInfo.FullName)}_{info.Trimbox.wMM():N0}x{info.Trimbox.hMM():N0}{Path.GetExtension(file.FileInfo.FullName)}";
+                var extension = Path.GetExtension(file.FileInfo.FullName).ToLower();
+
+                decimal width = 0;
+                decimal height = 0;
+
+                if (file.Format.Width >0 || file.Format.Height > 0)
+                {
+                    width = file.Format.Width;
+                    height = file.Format.Height;
+                }
+                else if (extension == ".pdf")
+                {
+                    var info = PdfHelper.GetPageInfo(file.FileInfo.FullName);
+                    width = (decimal)info.Trimbox.wMM();
+                    height = (decimal)info.Trimbox.hMM();
+                }
+
+                if (width <= 0 || height <= 0)
+                {
+                    errors.Add($"Не вдалося визначити розмір сторінки для файлу {file.Name}");
+                    continue;
+                }
+
+                string newFileName = $"{Path.GetFileNameWithoutExtension(file.FileInfo.FullName)}_{width:F0}x{height:F0}{extension}";
 
                 try
                 {
