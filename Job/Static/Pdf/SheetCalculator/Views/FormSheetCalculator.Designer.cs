@@ -97,6 +97,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             this.btnAlignTop = new System.Windows.Forms.Button();
             this.btnAlignRight = new System.Windows.Forms.Button();
             this.btnAlignLeft = new System.Windows.Forms.Button();
+            this.btnDuplicate = new System.Windows.Forms.Button();
             this.btnUngroup = new System.Windows.Forms.Button();
             this.btnGroup = new System.Windows.Forms.Button();
             this.btnRotate270 = new System.Windows.Forms.Button();
@@ -834,6 +835,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             // 
             this.propertyGridItem.Controls.Add(this.grpMatrix);
             this.propertyGridItem.Controls.Add(this.grpAlign);
+            this.propertyGridItem.Controls.Add(this.btnDuplicate);
             this.propertyGridItem.Controls.Add(this.btnUngroup);
             this.propertyGridItem.Controls.Add(this.btnGroup);
             this.propertyGridItem.Controls.Add(this.btnRotate270);
@@ -859,7 +861,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             this.grpMatrix.Controls.Add(this.lblRows);
             this.grpMatrix.Controls.Add(this.lblCols);
             this.grpMatrix.ForeColor = System.Drawing.Color.White;
-            this.grpMatrix.Location = new System.Drawing.Point(12, 340);
+            this.grpMatrix.Location = new System.Drawing.Point(12, 373);
             this.grpMatrix.Name = "grpMatrix";
             this.grpMatrix.Size = new System.Drawing.Size(212, 210);
             this.grpMatrix.TabIndex = 8;
@@ -999,7 +1001,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             this.grpAlign.Controls.Add(this.btnAlignRight);
             this.grpAlign.Controls.Add(this.btnAlignLeft);
             this.grpAlign.ForeColor = System.Drawing.Color.White;
-            this.grpAlign.Location = new System.Drawing.Point(12, 230);
+            this.grpAlign.Location = new System.Drawing.Point(12, 263);
             this.grpAlign.Name = "grpAlign";
             this.grpAlign.Size = new System.Drawing.Size(212, 100);
             this.grpAlign.TabIndex = 7;
@@ -1053,6 +1055,18 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             this.btnAlignLeft.TabIndex = 0;
             this.btnAlignLeft.Text = "Ліворуч";
             this.btnAlignLeft.UseVisualStyleBackColor = false;
+            // 
+            // btnDuplicate
+            // 
+            this.btnDuplicate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(62)))), ((int)(((byte)(64)))));
+            this.btnDuplicate.FlatAppearance.BorderSize = 0;
+            this.btnDuplicate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDuplicate.Location = new System.Drawing.Point(12, 220);
+            this.btnDuplicate.Name = "btnDuplicate";
+            this.btnDuplicate.Size = new System.Drawing.Size(208, 25);
+            this.btnDuplicate.TabIndex = 7;
+            this.btnDuplicate.Text = "Дублювати (Ctrl+D)";
+            this.btnDuplicate.UseVisualStyleBackColor = false;
             // 
             // btnUngroup
             // 
@@ -1288,6 +1302,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
         private System.Windows.Forms.NumericUpDown numSheetWidth;
         private System.Windows.Forms.TextBox txtSheetName;
         private System.Windows.Forms.Panel propertyGridItem;
+        private System.Windows.Forms.Button btnDuplicate;
         private System.Windows.Forms.Button btnUngroup;
         private System.Windows.Forms.Button btnGroup;
         private System.Windows.Forms.Button btnRotate270;

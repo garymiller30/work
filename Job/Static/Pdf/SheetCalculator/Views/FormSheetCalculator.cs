@@ -100,6 +100,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             btnRotate270.Click += (s, e) => _viewModel.RotateSelected(270);
             btnGroup.Click += (s, e) => _viewModel.GroupSelected();
             btnUngroup.Click += (s, e) => _viewModel.UngroupSelected();
+            btnDuplicate.Click += (s, e) => _viewModel.DuplicateSelected();
             chkLocked.CheckedChanged += OnLockCheckboxChanged;
 
             // Alignment buttons
@@ -273,6 +274,7 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             btnRotate270.Enabled = count > 0;
             btnGroup.Enabled = count >= 2;
             btnUngroup.Enabled = count > 0;
+            btnDuplicate.Enabled = count > 0;
 
             btnAlignLeft.Enabled = count >= 2;
             btnAlignRight.Enabled = count >= 2;
@@ -568,6 +570,13 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Views
             if (keyData == (Keys.Control | Keys.U))
             {
                 _viewModel.UngroupSelected();
+                return true;
+            }
+
+            // Duplicate: Ctrl+D
+            if (keyData == (Keys.Control | Keys.D))
+            {
+                _viewModel.DuplicateSelected();
                 return true;
             }
 

@@ -459,6 +459,67 @@ namespace JobSpace.Static.Pdf.SheetCalculator.ViewModels
             }));
         }
 
+        public void DuplicateSelected()
+        {
+            if (ActiveSheet == null || !SelectedPlacedItemIds.Any()) return;
+
+            var selectedItems = ActiveSheet.PlacedItems
+                .Where(x => SelectedPlacedItemIds.Contains(x.Id))
+                .ToList();
+            if (!selectedItems.Any()) return;
+
+            var newItems = new List<PlacedItem>(selectedItems.Count);
+            var groupMap = new Dictionary<Guid, PlacedItemGroup>();
+
+            foreach (var sourceItem in selectedItems)
+            {
+                Guid? newGroupId = null;
+                if (sourceItem.GroupId.HasValue)
+                {
+                    if (!groupMap.TryGetValue(sourceItem.GroupId.Value, out var newGroup))
+                    {
+                        newGroup = new PlacedItemGroup
+                        {
+                            Id = Guid.NewGuid(),
+                            PlacedItemIds = new List<Guid>()
+                        };
+                        groupMap[sourceItem.GroupId.Value] = newGroup;
+                    }
+                    newGroupId = newGroup.Id;
+                }
+
+                var clone = new PlacedItem
+                {
+                    Id = Guid.NewGuid(),
+                    ProductId = sourceItem.ProductId,
+                    X = sourceItem.X,
+                    Y = sourceItem.Y,
+                    Angle = sourceItem.Angle,
+                    IsLocked = false,
+                    GroupId = newGroupId
+                };
+
+                newItems.Add(clone);
+                if (newGroupId.HasValue)
+                {
+                    groupMap[sourceItem.GroupId.Value].PlacedItemIds.Add(clone.Id);
+                }
+            }
+
+            var newGroups = groupMap.Values.ToList();
+
+            History.Execute(new DuplicateItemsCommand(Project, ActiveSheet, newItems, newGroups, () =>
+            {
+                SelectedPlacedItemIds.Clear();
+                foreach (var ni in newItems)
+                {
+                    SelectedPlacedItemIds.Add(ni.Id);
+                }
+                OnSelectionChanged();
+                OnProjectChanged();
+            }));
+        }
+
         public void MoveSelection(double dx, double dy)
         {
             if (ActiveSheet == null || !SelectedPlacedItemIds.Any() || (dx == 0 && dy == 0)) return;

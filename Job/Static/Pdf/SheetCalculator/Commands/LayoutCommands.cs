@@ -414,4 +414,57 @@ namespace JobSpace.Static.Pdf.SheetCalculator.Commands
             _onChanged?.Invoke();
         }
     }
+
+    public class DuplicateItemsCommand : ICommand
+    {
+        private readonly Project _project;
+        private readonly Sheet _sheet;
+        private readonly List<PlacedItem> _items;
+        private readonly List<PlacedItemGroup> _groups;
+        private readonly Action _onChanged;
+
+        public string Name => "Дублювати вироби";
+
+        public DuplicateItemsCommand(
+            Project project,
+            Sheet sheet,
+            List<PlacedItem> items,
+            List<PlacedItemGroup> groups,
+            Action onChanged)
+        {
+            _project = project;
+            _sheet = sheet;
+            _items = items;
+            _groups = groups;
+            _onChanged = onChanged;
+        }
+
+        public void Execute()
+        {
+            _sheet.PlacedItems.AddRange(_items);
+            if (_groups != null && _groups.Count > 0)
+            {
+                _project.Groups.AddRange(_groups);
+            }
+            CalculationService.Recalculate(_project);
+            _onChanged?.Invoke();
+        }
+
+        public void Undo()
+        {
+            foreach (var item in _items)
+            {
+                _sheet.PlacedItems.Remove(item);
+            }
+            if (_groups != null && _groups.Count > 0)
+            {
+                foreach (var group in _groups)
+                {
+                    _project.Groups.Remove(group);
+                }
+            }
+            CalculationService.Recalculate(_project);
+            _onChanged?.Invoke();
+        }
+    }
 }
