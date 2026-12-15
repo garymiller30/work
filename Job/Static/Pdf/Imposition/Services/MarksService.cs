@@ -132,6 +132,33 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             SaveResourceMarks();
         }
 
+        public void AddMark(MarksContainer container, ColorControlBar mark)
+        {
+            container.ColorBars.Add(mark);
+            SaveResourceMarks();
+        }
+
+        public void DeleteMark(ColorControlBar bar)
+        {
+            MarksContainer parent = FindColorBarParent(Marks, bar.Id);
+            if (parent == null) return;
+
+            parent.ColorBars.Remove(bar);
+            SaveResourceMarks();
+        }
+
+        private MarksContainer FindColorBarParent(List<MarksContainer> marks, string id)
+        {
+            foreach (MarksContainer mark in marks)
+            {
+                if (mark.ColorBars.Any(x => x.Id == id)) return mark;
+
+                var parent = FindColorBarParent(mark.Containers, id);
+                if (parent != null) return parent;
+            }
+            return null;
+        }
+
         public void DeleteMark(PdfMark pdfMark)
         {
             MarksContainer parent = FindPdfMarkParent(Marks, pdfMark.Id);
@@ -205,10 +232,17 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             return m;
         }
 
+        public static ColorControlBar Duplicate(ColorControlBar bar)
+        {
+            var m = bar.Clone();
+            m.Id = Guid.NewGuid().ToString();
+            return m;
+        }
+
         public static MarksContainer Duplicate(MarksContainer container)
         {
-            var str = JsonSerializer.Serialize(container);
-            var m = JsonSerializer.Deserialize<MarksContainer>(str);
+            var str = JsonSerializer.Serialize(container, ColorControlBar.SerializerOptions);
+            var m = JsonSerializer.Deserialize<MarksContainer>(str, ColorControlBar.SerializerOptions);
             m.Id = Guid.NewGuid().ToString();
             return m;
         }

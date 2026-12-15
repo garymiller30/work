@@ -40,6 +40,7 @@ namespace JobSpace.UserForms.PDF.ImposItems
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.tsb_addPdfMark = new System.Windows.Forms.ToolStripButton();
             this.tsb_addTextMark = new System.Windows.Forms.ToolStripButton();
+            this.tsb_ColorControlBar = new System.Windows.Forms.ToolStripButton();
             this.tsb_Delete = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
@@ -145,6 +146,7 @@ namespace JobSpace.UserForms.PDF.ImposItems
             this.toolStripSeparator1,
             this.tsb_addPdfMark,
             this.tsb_addTextMark,
+            this.tsb_ColorControlBar,
             this.tsb_Delete,
             this.toolStripSeparator2,
             this.toolStripSeparator4,
@@ -191,6 +193,15 @@ namespace JobSpace.UserForms.PDF.ImposItems
             this.tsb_addTextMark.Size = new System.Drawing.Size(23, 22);
             this.tsb_addTextMark.Text = "Додати текстову мітку";
             this.tsb_addTextMark.Click += new System.EventHandler(this.tsb_addTextMark_Click);
+            // 
+            // tsb_ColorControlBar
+            // 
+            this.tsb_ColorControlBar.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.tsb_ColorControlBar.Name = "tsb_ColorControlBar";
+            this.tsb_ColorControlBar.Size = new System.Drawing.Size(56, 22);
+            this.tsb_ColorControlBar.Text = "Шкала";
+            this.tsb_ColorControlBar.ToolTipText = "Конструктор шкали контролю кольору";
+            this.tsb_ColorControlBar.Click += new System.EventHandler(this.tsb_ColorControlBar_Click);
             // 
             // tsb_Delete
             // 
@@ -411,6 +422,7 @@ namespace JobSpace.UserForms.PDF.ImposItems
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripButton tsb_addPdfMark;
         private System.Windows.Forms.ToolStripButton tsb_addTextMark;
+        private System.Windows.Forms.ToolStripButton tsb_ColorControlBar;
         private System.Windows.Forms.ImageList imageList2;
         private System.Windows.Forms.ToolStrip toolStrip2;
         private System.Windows.Forms.ToolStripButton tsb_sheet_deleteMark;

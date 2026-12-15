@@ -93,5 +93,38 @@ namespace JobSpace.Static.Pdf.Imposition.Models
         public double Tint { get; set; } = 100;
         public double Opasity { get; set; } = 100;
         public bool IsOverprint { get; set; } = false;
+
+        /// <summary>
+        /// Чи є цей колір абстрактним слотом, який замінюється на фарби друкарського листа
+        /// </summary>
+        public bool IsDynamicSlot { get; set; } = false;
+
+        /// <summary>
+        /// Порядковий номер слота при підстановці фарб (0, 1, 2...)
+        /// </summary>
+        public int SlotIndex { get; set; } = 0;
+
+        public MarkColor Clone(bool preserveId = false)
+        {
+            return new MarkColor
+            {
+                Id = preserveId ? Id : Guid.NewGuid().ToString(),
+                IsSpot = IsSpot,
+                Name = Name,
+                ColorType = ColorType,
+                C = C,
+                M = M,
+                Y = Y,
+                K = K,
+                l = l,
+                a = a,
+                b = b,
+                Tint = Tint,
+                Opasity = Opasity,
+                IsOverprint = IsOverprint,
+                IsDynamicSlot = IsDynamicSlot,
+                SlotIndex = SlotIndex
+            };
+        }
     }
 }

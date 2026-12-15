@@ -1,5 +1,6 @@
 ﻿using JobSpace.Static.Pdf.Common;
 using JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives;
+using JobSpace.Static.Pdf.Imposition.Services;
 using Org.BouncyCastle.Crypto.Modes;
 using PDFlib_dotnet;
 using System;
@@ -8,12 +9,20 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 
 namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 {
-    public class ColorControlBar
+    public enum ColorControlWidthMode
+    {
+        Static,
+        DynamicSheet,
+        DynamicSubject
+    }
+
+    public class ColorControlBar : MarkAbstract
     {
 
         public static JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
@@ -30,6 +39,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
                     ti.PolymorphismOptions = new JsonPolymorphismOptions
                     {
                         TypeDiscriminatorPropertyName = "$type",
+                        //WriteDiscriminatorOnWrite = true,
                         IgnoreUnrecognizedTypeDiscriminators = true,
                         DerivedTypes =
                         {
@@ -47,8 +57,12 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
             }
         };
 
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public ColorControlWidthMode WidthMode { get; set; } = ColorControlWidthMode.Static;
+        public TextMarkParameters Parameters { get; set; } = new TextMarkParameters();
         public List<string> RowElementsId { get; set; } = new List<string>();
+
+        [JsonIgnore]
+        public double EffectiveWidth { get; set; }
 
         public double Width { get => Palette.GetWidth(RowElementsId); }
         public double Height { get => Palette.DefaultHeight; }
@@ -57,7 +71,40 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         public ColorControlBar()
         {
+            Name = "Color Control Bar";
             Palette = new ColorPalette();
+        }
+
+        public override double GetW(TextVariablesService? textVariablesService)
+        {
+            return EffectiveWidth > 0 ? EffectiveWidth : Width;
+        }
+
+        public override double GetH(TextVariablesService? textVariablesService)
+        {
+            return Height;
+        }
+
+        public double GetBackAngle(Interfaces.Pdf.Imposition.TemplateSheetPlaceType placeType)
+        {
+            return placeType switch
+            {
+                Interfaces.Pdf.Imposition.TemplateSheetPlaceType.SingleSide => Angle,
+                Interfaces.Pdf.Imposition.TemplateSheetPlaceType.Sheetwise or
+                Interfaces.Pdf.Imposition.TemplateSheetPlaceType.WorkAndTurn => Angle switch
+                {
+                    90 => 270,
+                    270 => 90,
+                    _ => Angle
+                },
+                Interfaces.Pdf.Imposition.TemplateSheetPlaceType.WorkAndTumble => Angle switch
+                {
+                    0 => 180,
+                    180 => 0,
+                    _ => Angle
+                },
+                _ => Angle
+            };
         }
         public void Add(Group group)
         {
@@ -88,22 +135,66 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
             RowElementsId.Add(figure.Id);
         }
 
-        private void Draw(PDFlib p, PointD startCoord)
+        public void Draw(PDFlib p, PointD startCoord)
         {
-            double x = startCoord.X;
-            double y = startCoord.Y;
+            Draw(p, startCoord, null, 0);
+        }
 
-            double w = Palette.DefaultWidth;
+        public void Draw(PDFlib p, PointD startCoord, double? maxWidth, double angle)
+        {
+            double patternW = Width;
             double h = Palette.DefaultHeight;
+            if (patternW <= 0 || h <= 0 || RowElementsId.Count == 0) return;
 
-            foreach (var item in RowElementsId)
+            double drawW = maxWidth.HasValue && maxWidth.Value > 0 ? maxWidth.Value : patternW;
+
+            p.save();
+
+            // Трансформація для повороту навколо нижнього лівого кута bounding-box (startCoord)
+            switch (angle)
             {
-                IPrimitive prim = Palette.GetElementById(item);
-                if (prim != null)
-                {
-                    x = prim.Draw(p, Palette, x, y, w, h);
-                }
+                case 90:
+                    p.translate((startCoord.X + h) * PdfHelper.mn, startCoord.Y * PdfHelper.mn);
+                    p.rotate(90);
+                    break;
+                case 180:
+                    p.translate((startCoord.X + drawW) * PdfHelper.mn, (startCoord.Y + h) * PdfHelper.mn);
+                    p.rotate(180);
+                    break;
+                case 270:
+                    p.translate(startCoord.X * PdfHelper.mn, (startCoord.Y + drawW) * PdfHelper.mn);
+                    p.rotate(270);
+                    break;
+                default:
+                    p.translate(startCoord.X * PdfHelper.mn, startCoord.Y * PdfHelper.mn);
+                    break;
             }
+
+            if (WidthMode != ColorControlWidthMode.Static && maxWidth.HasValue && maxWidth.Value > 0)
+            {
+                p.rect(0, 0, drawW * PdfHelper.mn, h * PdfHelper.mn);
+                p.clip();
+            }
+
+            double x = 0;
+            double w = Palette.DefaultWidth;
+            int safety = 0;
+
+            do
+            {
+                foreach (var item in RowElementsId)
+                {
+                    IPrimitive prim = Palette.GetElementById(item);
+                    if (prim != null)
+                    {
+                        x = prim.Draw(p, Palette, x, 0, w, h);
+                    }
+                }
+                safety++;
+            }
+            while (WidthMode != ColorControlWidthMode.Static && maxWidth.HasValue && x < drawW && safety < 500);
+
+            p.restore();
         }
 
 
@@ -296,17 +387,97 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         }
 
+        public ColorControlBar Clone()
+        {
+            var json = JsonSerializer.Serialize(this, SerializerOptions);
+            return JsonSerializer.Deserialize<ColorControlBar>(json, SerializerOptions) ?? new ColorControlBar();
+        }
+
+        /// <summary>
+        /// Повертає копію шкали з підставленими реальними фарбами друкарського листа у динамічні слоти.
+        /// Якщо фарб менше ніж слотів — залишкові слоти стають білими.
+        /// </summary>
+        public ColorControlBar ApplySheetColors(IEnumerable<MarkColor> sheetColors)
+        {
+            var copy = Clone();
+            var incoming = (sheetColors ?? Enumerable.Empty<MarkColor>()).ToList();
+
+            var slots = copy.Palette.BaseColors
+                .Where(c => c.IsDynamicSlot)
+                .OrderBy(c => c.SlotIndex)
+                .ToList();
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var target = i < incoming.Count ? incoming[i] : MarkColor.White;
+                copy.Palette.ReplaceColor(slots[i].Id, target);
+            }
+
+            return copy;
+        }
+
+        public static ColorControlBar CreateDefaultTemplate()
+        {
+            var ccb = new ColorControlBar { Name = "CMYK Standard" };
+
+            var slotC = MarkColor.Cyan.Clone(); slotC.IsDynamicSlot = true; slotC.SlotIndex = 0; slotC.Name = "Slot 1 (C)";
+            var slotM = MarkColor.Magenta.Clone(); slotM.IsDynamicSlot = true; slotM.SlotIndex = 1; slotM.Name = "Slot 2 (M)";
+            var slotY = MarkColor.Yellow.Clone(); slotY.IsDynamicSlot = true; slotY.SlotIndex = 2; slotY.Name = "Slot 3 (Y)";
+            var slotK = MarkColor.Black.Clone(); slotK.IsDynamicSlot = true; slotK.SlotIndex = 3; slotK.Name = "Slot 4 (K)";
+
+            var cId = ccb.Palette.AddBaseColor(slotC);
+            var mId = ccb.Palette.AddBaseColor(slotM);
+            var yId = ccb.Palette.AddBaseColor(slotY);
+            var kId = ccb.Palette.AddBaseColor(slotK);
+
+            ccb.Palette.AddBaseColor(MarkColor.White.Clone());
+            ccb.Palette.AddBaseColor(MarkColor.Registration.Clone());
+
+            var groupCmyk = ccb.Palette.GroupAdd();
+            groupCmyk.Name = "CMYK 100%";
+            groupCmyk.Add(cId, mId, yId, kId);
+
+            ccb.Add(groupCmyk);
+
+            return ccb;
+        }
+
         public void SaveToJson(string fileName)
         {
+            var dir = Path.GetDirectoryName(fileName);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
             var json = JsonSerializer.Serialize(this, SerializerOptions);
             File.WriteAllText(fileName, json);
         }
-        public ColorControlBar LoadFromJson(string fileName)
+
+        public static ColorControlBar LoadBarFromJson(string fileName)
         {
             var json = File.ReadAllText(fileName);
+            return JsonSerializer.Deserialize<ColorControlBar>(json, SerializerOptions) ?? new ColorControlBar();
+        }
 
-            var test = JsonSerializer.Deserialize<ColorControlBar>(json, SerializerOptions);
-            return test;
+        public ColorControlBar LoadFromJson(string fileName)
+        {
+            return LoadBarFromJson(fileName);
+        }
+
+        public static void SaveFigureTemplate(Figure figure, string fileName)
+        {
+            var dir = Path.GetDirectoryName(fileName);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            var json = JsonSerializer.Serialize(figure, SerializerOptions);
+            File.WriteAllText(fileName, json);
+        }
+
+        public static Figure? LoadFigureTemplate(string fileName)
+        {
+            if (!File.Exists(fileName)) return null;
+            var json = File.ReadAllText(fileName);
+            return JsonSerializer.Deserialize<Figure>(json, SerializerOptions);
         }
     }
 }
