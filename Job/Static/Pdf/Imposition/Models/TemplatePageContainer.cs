@@ -75,7 +75,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         public static void Save(TemplatePageContainer templatePageContainer, string filePath)
         {
-            string jsonStr = JsonSerializer.Serialize(templatePageContainer);
+            string jsonStr = JsonSerializer.Serialize(templatePageContainer, ColorControlBar.SerializerOptions);
             File.WriteAllText(filePath, jsonStr);
         }
 
@@ -83,7 +83,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models
         {
             string jsonStr = File.ReadAllText(filePath);
 
-            return JsonSerializer.Deserialize<TemplatePageContainer>(jsonStr);
+            return JsonSerializer.Deserialize<TemplatePageContainer>(jsonStr, ColorControlBar.SerializerOptions);
         }
 
         public void UpdateCropMarkParameters(CropMarksParam param)
@@ -130,7 +130,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         public TemplatePageContainer Copy()
         {
-            return JsonSerializer.Deserialize<TemplatePageContainer>(JsonSerializer.Serialize(this));
+            return JsonSerializer.Deserialize<TemplatePageContainer>(JsonSerializer.Serialize(this, ColorControlBar.SerializerOptions), ColorControlBar.SerializerOptions);
         }
 
         public void SetTemplatePages(List<TemplatePage> templatePages)

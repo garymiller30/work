@@ -1,5 +1,6 @@
 ﻿using Interfaces.Pdf.Imposition;
 using JobSpace.Static.Pdf.Imposition.Models;
+using JobSpace.Static.Pdf.Imposition.Models.Marks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,8 +45,8 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         new public PrintSheet Copy()
         {
-            var str = JsonSerializer.Serialize(this);
-            var sheet = JsonSerializer.Deserialize<PrintSheet>(str);
+            var str = JsonSerializer.Serialize(this, ColorControlBar.SerializerOptions);
+            var sheet = JsonSerializer.Deserialize<PrintSheet>(str, ColorControlBar.SerializerOptions);
 
             if (sheet == null) throw new Exception("Can't copy PrintSheet");
 

@@ -1,5 +1,6 @@
 ﻿using Interfaces.Pdf.Imposition;
 using JobSpace.Static.Pdf.Imposition.Models;
+using JobSpace.Static.Pdf.Imposition.Models.Marks;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -53,20 +54,20 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         public static void Save(ProductPart impos, string fileName)
         {
-            var imposStr = JsonSerializer.Serialize(impos);
+            var imposStr = JsonSerializer.Serialize(impos, ColorControlBar.SerializerOptions);
             File.WriteAllText(fileName, imposStr);
         }
 
         public static ProductPart Load(string fileName)
         {
             var imposStr = File.ReadAllText(fileName);
-            return JsonSerializer.Deserialize<ProductPart>(imposStr);
+            return JsonSerializer.Deserialize<ProductPart>(imposStr, ColorControlBar.SerializerOptions);
         }
 
         public static ProductPart Copy(ProductPart part)
         {
-            var imposStr = JsonSerializer.Serialize(part);
-            return JsonSerializer.Deserialize<ProductPart>(imposStr);
+            var imposStr = JsonSerializer.Serialize(part, ColorControlBar.SerializerOptions);
+            return JsonSerializer.Deserialize<ProductPart>(imposStr, ColorControlBar.SerializerOptions);
         }
 
         public PdfFilePage GetPdfPage(ImposRunPage runPage)

@@ -48,14 +48,14 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         public static void Save(TemplateSheet sheet, string fileName)
         {
-            var jsonStr = JsonSerializer.Serialize(sheet);
+            var jsonStr = JsonSerializer.Serialize(sheet, ColorControlBar.SerializerOptions);
             File.WriteAllText(fileName, jsonStr);
         }
 
         public static TemplateSheet Load(string fileName)
         {
             var jsonStr = File.ReadAllText(fileName);
-            return JsonSerializer.Deserialize<TemplateSheet>(jsonStr);
+            return JsonSerializer.Deserialize<TemplateSheet>(jsonStr, ColorControlBar.SerializerOptions);
         }
 
         public TemplateSheet Copy()
@@ -65,8 +65,8 @@ namespace JobSpace.Static.Pdf.Imposition.Models
 
         public static TemplateSheet Duplicate(TemplateSheet e)
         {
-            var str = JsonSerializer.Serialize(e);
-            var sheet = JsonSerializer.Deserialize<TemplateSheet>(str);
+            var str = JsonSerializer.Serialize(e, ColorControlBar.SerializerOptions);
+            var sheet = JsonSerializer.Deserialize<TemplateSheet>(str, ColorControlBar.SerializerOptions);
             sheet.Id = SheetId++;
             return sheet;
         }

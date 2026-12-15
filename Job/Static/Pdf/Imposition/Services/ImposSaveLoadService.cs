@@ -54,7 +54,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
 
         public void SaveSheet(TemplateSheet sheet)
         {
-            string sheetStr = JsonSerializer.Serialize(sheet);
+            string sheetStr = JsonSerializer.Serialize(sheet, ColorControlBar.SerializerOptions);
             string fileName = sheet.Description.Transliteration();
             string filePath = Path.Combine(SheetPath, fileName + ".json");
             File.WriteAllText(filePath, sheetStr);
@@ -71,7 +71,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             foreach (var file in files)
             {
                 var sheetstr = File.ReadAllText(file);
-                var sheet = JsonSerializer.Deserialize<TemplateSheet>(sheetstr);
+                var sheet = JsonSerializer.Deserialize<TemplateSheet>(sheetstr, ColorControlBar.SerializerOptions);
                 sheets.Add(sheet);
             }
             return sheets;
@@ -97,7 +97,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
         public void SaveResourceMarks(List<MarksContainer> marks)
         {
             string filePath = Path.Combine(MarksPath, "resource_marks.json");
-            string marksStr = JsonSerializer.Serialize(marks);
+            string marksStr = JsonSerializer.Serialize(marks, ColorControlBar.SerializerOptions);
             File.WriteAllText(filePath, marksStr);
         }
 
@@ -108,7 +108,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
 
             string marksStr = File.ReadAllText(filePath);
 
-            var marks = JsonSerializer.Deserialize<List<MarksContainer>>(marksStr);
+            var marks = JsonSerializer.Deserialize<List<MarksContainer>>(marksStr, ColorControlBar.SerializerOptions);
 
             if (marks == null) return new List<MarksContainer>();
 
@@ -172,7 +172,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
                 form.FileName = fileName;
                 if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
-                    string str = JsonSerializer.Serialize(sheet);
+                    string str = JsonSerializer.Serialize(sheet, ColorControlBar.SerializerOptions);
                     File.WriteAllText(form.FileName, str);
                 }
             }
@@ -199,7 +199,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
                 form.DefaultExt = "json";
                 if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
-                    string str = JsonSerializer.Serialize(sheets);
+                    string str = JsonSerializer.Serialize(sheets, ColorControlBar.SerializerOptions);
                     File.WriteAllText(form.FileName, str);
                 }
             }
@@ -225,7 +225,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
                     foreach (var fileName in form.FileNames)
                     {
                         string str = File.ReadAllText(fileName);
-                        List<TemplateSheet> sheet = JsonSerializer.Deserialize<List<TemplateSheet>>(str);
+                        List<TemplateSheet> sheet = JsonSerializer.Deserialize<List<TemplateSheet>>(str, ColorControlBar.SerializerOptions);
                         sheets.AddRange(sheet);
                     }
                 }
@@ -255,7 +255,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
 
         public  void SavePrintSheets(List<PrintSheet> sheets, string fileName)
         {
-            string str = JsonSerializer.Serialize(sheets);
+            string str = JsonSerializer.Serialize(sheets, ColorControlBar.SerializerOptions);
             File.WriteAllText(fileName, str);
         }
 
@@ -282,7 +282,7 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             try
             {
                 var json = File.ReadAllText(fileName);
-                return JsonSerializer.Deserialize<List<PrintSheet>>(json) ?? new List<PrintSheet>();
+                return JsonSerializer.Deserialize<List<PrintSheet>>(json, ColorControlBar.SerializerOptions) ?? new List<PrintSheet>();
             }
             catch
             {
@@ -328,13 +328,13 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             if (!File.Exists(path)) return new List<TemplateSheet>();
 
             string src = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<List<TemplateSheet>>(src);
+            return JsonSerializer.Deserialize<List<TemplateSheet>>(src, ColorControlBar.SerializerOptions);
         }
 
         public  void SaveQuickAccessTemplateSheets(List<TemplateSheet> quickAccess)
         {
             var path = Path.Combine(RootPath, "quickAccessSheets.json");
-            string str = JsonSerializer.Serialize(quickAccess);
+            string str = JsonSerializer.Serialize(quickAccess, ColorControlBar.SerializerOptions);
             File.WriteAllText(path, str);
         }
 
