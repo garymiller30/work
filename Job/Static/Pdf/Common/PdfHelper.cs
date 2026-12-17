@@ -1,10 +1,11 @@
-﻿using Interfaces;
+﻿using Ghostscript.NET.Rasterizer;
+using Interfaces;
 using iText.Kernel.Pdf;
 using iTextSharp.text;
+using JobSpace.Static.Pdf.Add;
 using JobSpace.Static.Pdf.Imposition.Models;
 using JobSpace.Static.Pdf.Imposition.Models.Marks;
 using JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives;
-using Ghostscript.NET.Rasterizer;
 using PDFiumSharp;
 using PDFlib_dotnet;
 using SharpCompress.Common;
@@ -14,6 +15,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using static Community.CsharpSqlite.Sqlite3;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace JobSpace.Static.Pdf.Common
@@ -293,6 +295,263 @@ namespace JobSpace.Static.Pdf.Common
         public static void LogException(PDFlibException e, string title)
         {
             Logger.Log.Error(null, title, $"[{e.get_errnum()}] {e.get_apiname()}: {e.get_errmsg()}");
+        }
+
+        public static Bitmap RenderPdfPage(string file, int pageIndex, RenderBox renderBox, int dpi = 150)
+        {
+            if (renderBox == RenderBox.Mediabox)
+            {
+                return RenderByMediabox(file, pageIndex, dpi);
+            }
+            else if (renderBox == RenderBox.Trimbox)
+            {
+                return RenderByTrimBox(file, pageIndex, dpi);
+            }
+            else
+            {
+                throw new ArgumentException($"Unsupported render box: {renderBox}", nameof(renderBox));
+            }
+
+        }
+
+
+        public static Bitmap RenderByMediabox(string file, int pageIndex, int dpi = 150)
+        {
+            FileInfo fsi = new FileInfo(file);
+            return RenderByMediabox(fsi, pageIndex, dpi);
+
+        }
+
+        public static Bitmap RenderByMediabox(FileInfo fsi, int pageIndex, int dpi)
+        {
+            if (fsi == null)
+                throw new ArgumentNullException(nameof(fsi));
+            if (pageIndex < 0)
+                throw new ArgumentOutOfRangeException(nameof(pageIndex));
+            if (dpi <= 0)
+                throw new ArgumentOutOfRangeException(nameof(dpi));
+
+            var box = GetPageInfo(fsi.FullName, pageIndex);
+            if (box?.Mediabox == null)
+                throw new InvalidOperationException($"Cannot read Mediabox for page {pageIndex + 1}.");
+
+            string pdfiumPath = fsi.FullName;
+            string? tempPdfiumPath = null;
+
+            if (!IsPdfiumSafePath(pdfiumPath))
+            {
+                tempPdfiumPath = CreatePdfiumPreviewTempFile(fsi);
+                pdfiumPath = tempPdfiumPath;
+            }
+
+            try
+            {
+                lock (PdfiumRenderLock)
+                {
+                    using (var document = new PDFiumSharp.PdfDocument(pdfiumPath, null))
+                    using (var page = document.Pages[pageIndex])
+                    {
+                        double scale = dpi / 72.0;
+                        scale = LimitPdfPreviewScale(page.Width, page.Height, scale);
+                        int renderDpi = Math.Max(1, (int)Math.Round(scale * 72.0));
+
+                        int pagePxW = (int)Math.Ceiling(page.Width * scale);
+                        int pagePxH = (int)Math.Ceiling(page.Height * scale);
+                        if (pagePxW <= 0 || pagePxH <= 0)
+                            throw new InvalidOperationException($"Cannot render page {pageIndex + 1}: invalid page size.");
+
+                        using (var pdfiumBmp = new PDFiumBitmap(pagePxW, pagePxH, true))
+                        {
+                            page.Render(
+                                pdfiumBmp,
+                                (0, 0, pagePxW, pagePxH),
+                                PDFiumSharp.Enums.PageOrientations.Normal,
+                                PDFiumSharp.Enums.RenderingFlags.Annotations |
+                                PDFiumSharp.Enums.RenderingFlags.LcdText |
+                                PDFiumSharp.Enums.RenderingFlags.Printing
+                            );
+
+                            using (var bmpStream = pdfiumBmp.AsBmpStream(renderDpi, renderDpi))
+                            using (var fullBmp = new Bitmap(bmpStream))
+                            {
+                                Box renderBox = GetPdfiumRenderBox(box, page.Width, page.Height);
+
+                                // Mediabox у координатах області, яку PDFium реально рендерить (bottom-left)
+                                double l = (box.Mediabox.left - renderBox.left) * scale;
+                                double b = (box.Mediabox.bottom - renderBox.bottom) * scale;
+                                double w = box.Mediabox.width * scale;
+                                double h = box.Mediabox.height * scale;
+
+                                int rotation = ((int)box.Rotate) % 360;
+                                if (rotation < 0)
+                                    rotation += 360;
+
+                                System.Drawing.Rectangle crop;
+
+                                switch (rotation)
+                                {
+                                    case 0:
+                                        crop = new System.Drawing.Rectangle(
+                                            (int)Math.Round(l),
+                                            (int)Math.Round(pagePxH - b - h),
+                                            (int)Math.Round(w),
+                                            (int)Math.Round(h)
+                                        );
+                                        break;
+
+                                    case 90:
+                                        crop = new System.Drawing.Rectangle(
+                                            (int)Math.Round(b),
+                                            (int)Math.Round(l),
+                                            (int)Math.Round(h),
+                                            (int)Math.Round(w)
+                                        );
+                                        break;
+
+                                    case 180:
+                                        crop = new System.Drawing.Rectangle(
+                                            (int)Math.Round(pagePxW - l - w),
+                                            (int)Math.Round(b),
+                                            (int)Math.Round(w),
+                                            (int)Math.Round(h)
+                                        );
+                                        break;
+
+                                    case 270:
+                                        crop = new System.Drawing.Rectangle(
+                                            (int)Math.Round(pagePxW - b - h),
+                                            (int)Math.Round(pagePxH - l - w),
+                                            (int)Math.Round(h),
+                                            (int)Math.Round(w)
+                                        );
+                                        break;
+
+                                    default:
+                                        crop = new System.Drawing.Rectangle(0, 0, pagePxW, pagePxH);
+                                        break;
+                                }
+
+                                System.Drawing.Rectangle bounds = new System.Drawing.Rectangle(0, 0, pagePxW, pagePxH);
+                                crop = System.Drawing.Rectangle.Intersect(crop, bounds);
+
+                                if (crop.Width <= 0 || crop.Height <= 0)
+                                    return new Bitmap(fullBmp);
+
+                                return fullBmp.Clone(crop, fullBmp.PixelFormat);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception pdfiumException)
+            {
+                try
+                {
+                    return RenderByMediaBoxWithGhostscript(fsi, pageIndex, dpi, box);
+                }
+                catch (Exception ghostscriptException)
+                {
+                    throw new InvalidOperationException(
+                        $"PDFium failed: {pdfiumException.Message}; Ghostscript fallback failed: {ghostscriptException.Message}",
+                        ghostscriptException);
+                }
+            }
+            finally
+            {
+                DeleteTempPreviewFile(tempPdfiumPath);
+            }
+        }
+
+        private static Bitmap RenderByMediaBoxWithGhostscript(FileInfo fsi, int pageIndex, int dpi, PdfPageInfo box)
+        {
+            using (var rasterizer = new GhostscriptRasterizer())
+            {
+                rasterizer.Open(fsi.FullName);
+
+                int pageNumber = pageIndex + 1;
+                if (pageNumber < 1 || pageNumber > rasterizer.PageCount)
+                    throw new ArgumentOutOfRangeException(nameof(pageIndex));
+
+                using (SKBitmap skBitmap = rasterizer.GetPage(dpi, pageNumber))
+                using (Bitmap fullBmp = ToBitmap(skBitmap))
+                {
+                    System.Drawing.Rectangle crop = GetGhostscriptMedia(box, fullBmp.Width, fullBmp.Height);
+                    if (crop.Width <= 0 || crop.Height <= 0)
+                        return new Bitmap(fullBmp);
+
+                    return fullBmp.Clone(crop, fullBmp.PixelFormat);
+                }
+            }
+        }
+
+        private static System.Drawing.Rectangle GetGhostscriptMedia(PdfPageInfo pageInfo, int bitmapWidth, int bitmapHeight)
+        {
+            if (pageInfo?.Mediabox == null || bitmapWidth <= 0 || bitmapHeight <= 0)
+                return new System.Drawing.Rectangle(0, 0, bitmapWidth, bitmapHeight);
+
+            Box renderBox = pageInfo.Cropbox ?? pageInfo.Mediabox;
+            if (renderBox == null || renderBox.width <= 0 || renderBox.height <= 0)
+                return new System.Drawing.Rectangle(0, 0, bitmapWidth, bitmapHeight);
+
+            double scaleX = bitmapWidth / renderBox.width;
+            double scaleY = bitmapHeight / renderBox.height;
+
+            double l = (pageInfo.Mediabox.left - renderBox.left) * scaleX;
+            double b = (pageInfo.Mediabox.bottom - renderBox.bottom) * scaleY;
+            double w = pageInfo.Mediabox.width * scaleX;
+            double h = pageInfo.Mediabox.height * scaleY;
+
+            int rotation = ((int)pageInfo.Rotate) % 360;
+            if (rotation < 0)
+                rotation += 360;
+
+            System.Drawing.Rectangle crop;
+
+            switch (rotation)
+            {
+                case 0:
+                    crop = new System.Drawing.Rectangle(
+                        (int)Math.Round(l),
+                        (int)Math.Round(bitmapHeight - b - h),
+                        (int)Math.Round(w),
+                        (int)Math.Round(h)
+                    );
+                    break;
+
+                case 90:
+                    crop = new System.Drawing.Rectangle(
+                        (int)Math.Round(b),
+                        (int)Math.Round(l),
+                        (int)Math.Round(h),
+                        (int)Math.Round(w)
+                    );
+                    break;
+
+                case 180:
+                    crop = new System.Drawing.Rectangle(
+                        (int)Math.Round(bitmapWidth - l - w),
+                        (int)Math.Round(b),
+                        (int)Math.Round(w),
+                        (int)Math.Round(h)
+                    );
+                    break;
+
+                case 270:
+                    crop = new System.Drawing.Rectangle(
+                        (int)Math.Round(bitmapWidth - b - h),
+                        (int)Math.Round(bitmapHeight - l - w),
+                        (int)Math.Round(h),
+                        (int)Math.Round(w)
+                    );
+                    break;
+
+                default:
+                    crop = new System.Drawing.Rectangle(0, 0, bitmapWidth, bitmapHeight);
+                    break;
+            }
+
+            System.Drawing.Rectangle bounds = new System.Drawing.Rectangle(0, 0, bitmapWidth, bitmapHeight);
+            return System.Drawing.Rectangle.Intersect(crop, bounds);
         }
 
         public static Bitmap RenderByTrimBox(string file, int pageIndex, int dpi = 150)

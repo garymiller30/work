@@ -99,7 +99,7 @@ namespace JobSpace.Models.PdfDrawer
             else
             {
                 // Асинхронно завантажуємо фінальне зображення
-                preview = await Task.Run(() => FileBrowserSevices.File_GetPreview(_file, pageIdx, requiredDpi));
+                preview = await Task.Run(() => FileBrowserSevices.File_GetPreview(_file, Static.Pdf.Add.RenderBox.Trimbox, pageIdx, requiredDpi));
             }
 
             if (preview != null)

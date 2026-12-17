@@ -95,7 +95,7 @@ namespace JobSpace.UC
 
             try
             {
-                Image cachedPreview = await Task.Run(() => FileBrowserSevices.File_GetPreview(filePath, 0, 150, true));
+                Image cachedPreview = await Task.Run(() => FileBrowserSevices.File_GetPreview(filePath, Static.Pdf.Add.RenderBox.Trimbox, 0, 150, true));
 
                 if (requestId != _previewRequestId)
                 {

@@ -19,37 +19,36 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text
         {
             foreach (var mark in marksContainer.Text.Where(x => x.Parameters.IsBack && x.Enable && x.IsForeground == foreground))
             {
+                if (mark.Color.IsOverprint)
+                {
+                    p.save();
+                    int gstate = p.create_gstate("overprintmode=1 overprintfill=true overprintstroke=true");
+                    p.set_gstate(gstate);
+                }
+
                 StringToken stringToken = new StringToken(mark, imposParameters.TextVariables);
                 int font = p.load_font(mark.FontName, "auto", "");
                 p.setfont(font, mark.FontSize);
 
+                double backAngle = mark.Angle;
+
+                double text_width = GetPdfTextWidth(p, stringToken,font, mark.FontSize);
+
                 double x = mark.Back.X * PdfHelper.mn;
                 double y = mark.Back.Y * PdfHelper.mn;
-
-                double backAngle = mark.GetBackAngle(sheet.SheetPlaceType);
 
                 foreach (var token in stringToken.Tokens)
                 {
                     MarkColor color = token.Color;
 
-                    if (color.IsProofColor())
-                    {
-                        p.begin_layer(imposParameters.PdfDrawParameters.LayerProof);
-                    }
-                    else
-                    {
-                        p.begin_layer(imposParameters.PdfDrawParameters.LayerPrint);
-                    }
+                    p.begin_layer(color.IsProofColor() ? imposParameters.PdfDrawParameters.LayerProof : 
+                                                         imposParameters.PdfDrawParameters.LayerPrint);
 
-                    p.save();
-                    if (mark.Color.IsOverprint)
-                    {
-                        int gstate = p.create_gstate("overprintmode=1 overprintfill=true overprintstroke=true");
-                        p.set_gstate(gstate);
-                    }
+                    string cmyk = $"cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}";
+                    string fillColor = color.IsSpot
+                        ? $"fillcolor={{spotname {{{color.Name}}} {color.Opasity / 100} {{{cmyk}}}}}"
+                        : $"fillcolor={{{cmyk}}}";
 
-                    string fillColor = color.IsSpot ? $"fillcolor={{spotname {{{color.Name}}} {color.Opasity / 100} {{cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}}}}}" :
-                                                      $"fillcolor={{cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}}}";
                     p.fit_textline(token.Text, x, y, $"{fillColor} orientate={Commons.Orientate[backAngle]}");
 
                     double string_w = p.stringwidth(token.Text, font, mark.FontSize);
@@ -69,14 +68,23 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text
                             y -= string_w;
                             break;
                     }
-
-                    p.restore();
                 }
+                if (mark.Color.IsOverprint) p.restore();
             }
 
             marksContainer.Containers.ForEach(x => DrawTextMarks.Back(p, sheet, x, foreground, imposParameters));
 
             p.begin_layer(imposParameters.PdfDrawParameters.LayerPrint);
+        }
+
+        public static double GetPdfTextWidth(PDFlib p, StringToken stringToken, int font, double fontSize)
+        {
+            double totalWidth = 0;
+            foreach (var token in stringToken.Tokens)
+            {
+                totalWidth += p.stringwidth(token.Text, font, fontSize);
+            }
+            return totalWidth;
         }
     }
 }

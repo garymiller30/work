@@ -177,7 +177,7 @@ namespace JobSpace.UserForms
 
             try
             {
-                var img = FileBrowserSevices.File_GetPreview(_fsi, pageIdx, 100);
+                var img = FileBrowserSevices.File_GetPreview(_fsi,Static.Pdf.Add.RenderBox.Mediabox, pageIdx, 100);
                 if (img is Bitmap bmp)
                 {
                     _previewCache[pageIdx] = bmp;
