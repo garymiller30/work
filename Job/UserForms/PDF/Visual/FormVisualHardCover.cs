@@ -197,7 +197,7 @@ namespace JobSpace.UserForms.PDF.Visual
 
                             btn_load_schema.Text = "Розпізнавання схеми...";
 
-                            var schema = await LmStudioRecognizer.RecognizeAsync(ofd.FileName, _context.UserProfile.Settings.GetAISettings());
+                            var schema = await AI_HardCoverRecognizer.RecognizeAsync(ofd.FileName, _context.UserProfile.Settings.GetAISettings());
                             schema?.Normalize();
                             schema?.RecalculateHinge();
 
