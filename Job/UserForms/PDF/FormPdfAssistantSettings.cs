@@ -1,3 +1,4 @@
+using Interfaces;
 using System;
 using System.Windows.Forms;
 
@@ -5,9 +6,9 @@ namespace JobSpace.UserForms.PDF
 {
     public partial class FormPdfAssistantSettings : Form
     {
-        public PdfAssistantSettings Settings { get; private set; }
+        public IPdfAssistantSettings Settings { get; private set; }
 
-        public FormPdfAssistantSettings(PdfAssistantSettings settings)
+        public FormPdfAssistantSettings(IPdfAssistantSettings settings)
         {
             InitializeComponent();
             Settings = settings;

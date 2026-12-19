@@ -33,7 +33,6 @@ namespace JobSpace.UserForms.PDF
             txtInput = new System.Windows.Forms.TextBox();
             btnRecord = new System.Windows.Forms.Button();
             btnSend = new System.Windows.Forms.Button();
-            btnSettings = new System.Windows.Forms.Button();
             panelSuggestedTool = new System.Windows.Forms.Panel();
             btnRunTool = new System.Windows.Forms.Button();
             lblToolSuggestion = new System.Windows.Forms.Label();
@@ -63,7 +62,6 @@ namespace JobSpace.UserForms.PDF
             panelInput.Controls.Add(txtInput);
             panelInput.Controls.Add(btnRecord);
             panelInput.Controls.Add(btnSend);
-            panelInput.Controls.Add(btnSettings);
             panelInput.Dock = System.Windows.Forms.DockStyle.Bottom;
             panelInput.Location = new System.Drawing.Point(0, 485);
             panelInput.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -76,10 +74,10 @@ namespace JobSpace.UserForms.PDF
             // 
             txtInput.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             txtInput.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            txtInput.Location = new System.Drawing.Point(51, 14);
+            txtInput.Location = new System.Drawing.Point(14, 14);
             txtInput.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             txtInput.Name = "txtInput";
-            txtInput.Size = new System.Drawing.Size(394, 25);
+            txtInput.Size = new System.Drawing.Size(431, 25);
             txtInput.TabIndex = 0;
             txtInput.KeyDown += txtInput_KeyDown;
             // 
@@ -115,19 +113,6 @@ namespace JobSpace.UserForms.PDF
             btnSend.Text = "Надіслати";
             btnSend.UseVisualStyleBackColor = false;
             btnSend.Click += btnSend_Click;
-            // 
-            // btnSettings
-            // 
-            btnSettings.Dock = System.Windows.Forms.DockStyle.Left;
-            btnSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnSettings.Location = new System.Drawing.Point(9, 9);
-            btnSettings.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            btnSettings.Name = "btnSettings";
-            btnSettings.Size = new System.Drawing.Size(35, 40);
-            btnSettings.TabIndex = 2;
-            btnSettings.Text = "⚙";
-            btnSettings.UseVisualStyleBackColor = true;
-            btnSettings.Click += btnSettings_Click;
             // 
             // panelSuggestedTool
             // 
@@ -231,6 +216,5 @@ namespace JobSpace.UserForms.PDF
         private System.Windows.Forms.Label lblToolSuggestion;
         private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.Label lblSelectedFiles;
-        private System.Windows.Forms.Button btnSettings;
     }
 }

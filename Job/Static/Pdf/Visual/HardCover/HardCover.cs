@@ -34,7 +34,7 @@ namespace JobSpace.Static.Pdf.Visual.HardCover
         {
             var file = context.InputFiles.FirstOrDefault();
 
-            using var form = new FormVisualHardCover(file);
+            using var form = new FormVisualHardCover(context, file);
 
             if (form.ShowDialog() == DialogResult.OK)
             {

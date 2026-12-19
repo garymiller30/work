@@ -1,6 +1,8 @@
+using Interfaces;
+
 namespace JobSpace.UserForms.PDF
 {
-    public class PdfAssistantSettings
+    public class PdfAssistantSettings : IPdfAssistantSettings
     {
         public string ApiUrl { get; set; } = "https://openrouter.ai/api/v1/chat/completions";
         public string SttUrl { get; set; } = "";

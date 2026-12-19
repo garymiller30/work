@@ -1,13 +1,16 @@
 ﻿using Interfaces;
 using Interfaces.Licensing;
+using Interfaces.Plugins;
 using JobSpace.Licensing;
 using JobSpace.Models.ScreenPrimitives;
+using JobSpace.Static.AI;
 using JobSpace.Static.Pdf.Common;
 using JobSpace.Static.Pdf.Visual.HardCover;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace JobSpace.UserForms.PDF.Visual
@@ -16,12 +19,13 @@ namespace JobSpace.UserForms.PDF.Visual
     {
         IFileSystemInfoExt? _fileInfo;
         bool _previewEnabled = false;
-
+        PdfJobContext _context;
         public HardCoverParams CoverParams { get; set; }
         List<IScreenPrimitive> _primitives = new List<IScreenPrimitive>();
-        public FormVisualHardCover(IFileSystemInfoExt? f)
+        public FormVisualHardCover(PdfJobContext context, IFileSystemInfoExt? f)
         {
             InitializeComponent();
+            _context = context;
 
             _fileInfo = f;
 
@@ -173,11 +177,11 @@ namespace JobSpace.UserForms.PDF.Visual
             };
         }
 
-        private void btn_load_schema_Click(object sender, EventArgs e)
+        private async void btn_load_schema_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
-                ofd.Filter = "Hard Cover Schema|*.hcschema";
+                ofd.Filter = "файл схеми|*.hcschema|Зображення (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
                 ofd.DefaultExt = ".hcschema";
                 ofd.AddExtension = true;
                 ofd.InitialDirectory = Path.GetDirectoryName(_fileInfo.FileInfo.FullName);
@@ -186,15 +190,48 @@ namespace JobSpace.UserForms.PDF.Visual
                 {
                     try
                     {
-                        // відкриваємо .json файл
-                        var strJson = File.ReadAllText(ofd.FileName);
-                        HardCoverParams hcp = System.Text.Json.JsonSerializer.Deserialize<HardCoverParams>(strJson);
-                        nud_height.Value = (decimal)hcp.Height;
-                        nud_width.Value = (decimal)hcp.Width;
-                        nud_zagyn.Value = (decimal)hcp.Zagyn;
-                        nud_rastav.Value = (decimal)hcp.Rastav;
-                        nud_root.Value = (decimal)hcp.Root;
-                        ShowTotalCoverSize();
+                        var ext = Path.GetExtension(ofd.FileName).ToLower();
+                        if (ext == ".png" || ext == ".jpg" || ext == ".jpeg")
+                        {
+                            var old_text = btn_load_schema.Text;
+
+                            btn_load_schema.Text = "Розпізнавання схеми...";
+
+                            var schema = await LmStudioRecognizer.RecognizeAsync(ofd.FileName, _context.UserProfile.Settings.GetAISettings());
+                            schema?.Normalize();
+                            schema?.RecalculateHinge();
+
+                            btn_load_schema.Text = old_text;
+
+                            if (schema == null || !schema.IsValid())
+                            {
+                                MessageBox.Show("Не вдалося розпізнати схему на зображенні або схема некоректна.", "Помилка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return;
+                            }
+
+                            
+
+                            nud_height.Value = (decimal)schema.BoardHeight;
+                            nud_width.Value = (decimal)schema.BoardWidth;
+                            nud_zagyn.Value = (decimal)schema.Wrap;
+                            nud_rastav.Value = (decimal)schema.Hinge;
+                            nud_root.Value = (decimal)schema.Spine;
+                            ShowTotalCoverSize();
+                        }
+                        else
+                        {
+                            // відкриваємо .json файл
+                            var strJson = File.ReadAllText(ofd.FileName);
+                            HardCoverParams hcp = System.Text.Json.JsonSerializer.Deserialize<HardCoverParams>(strJson);
+                            nud_height.Value = (decimal)hcp.Height;
+                            nud_width.Value = (decimal)hcp.Width;
+                            nud_zagyn.Value = (decimal)hcp.Zagyn;
+                            nud_rastav.Value = (decimal)hcp.Rastav;
+                            nud_root.Value = (decimal)hcp.Root;
+                            ShowTotalCoverSize();
+                        }
+                       
+                        
                     }
                     catch (Exception error)
                     {

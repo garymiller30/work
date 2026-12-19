@@ -10,8 +10,8 @@ namespace Interfaces
         IFileBrowserSettings GetFileBrowser();
         IJobSettings GetJobSettings();
         IJobListSettings GetJobListSettings(); 
-        IPdfConverterSettings GetPdfConverterSettings(); 
-
+        IPdfConverterSettings GetPdfConverterSettings();
+        IPdfAssistantSettings GetAISettings();
         /// <summary>
         /// закрити вікно після вставки тексту  в "опис"
         /// </summary>

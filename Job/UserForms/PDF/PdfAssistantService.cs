@@ -1,3 +1,4 @@
+using Interfaces;
 using Interfaces.FileBrowser;
 using Newtonsoft.Json;
 using System;
@@ -15,7 +16,7 @@ namespace JobSpace.UserForms.PDF
         private readonly HttpClient _httpClient = new HttpClient();
 
         public async Task<string> AskAssistantAsync(
-            PdfAssistantSettings settings,
+            IPdfAssistantSettings settings,
             string userMessage,
             List<ToolInfo> availableTools,
             List<string> selectedFiles)
@@ -112,7 +113,7 @@ namespace JobSpace.UserForms.PDF
         /// Sends a WAV audio file to a Whisper-compatible transcription endpoint
         /// and returns the recognised text.
         /// </summary>
-        public async Task<string> TranscribeAudioAsync(PdfAssistantSettings settings, string wavFilePath)
+        public async Task<string> TranscribeAudioAsync(IPdfAssistantSettings settings, string wavFilePath)
         {
             // Шлях до файлу моделі. Можна винести в налаштування settings.ModelPath
             // Наприклад, "models/ggml-base.bin" або просто "ggml-base.bin"
