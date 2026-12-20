@@ -118,6 +118,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="db\paper_thickness.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="db\prompts\ai_pdf_hardcover.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="db\resources\pdftool_icons\add_page_size.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

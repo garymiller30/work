@@ -24,7 +24,7 @@ namespace JobSpace.Static.AI
         [JsonPropertyName("rasstav_mm")]
         public double Hinge { get; set; }
 
-        [JsonPropertyName("spine")]
+        [JsonPropertyName("koreshok_mm")]
         public double Spine { get; set; }
 
         [JsonPropertyName("wrap")]
@@ -60,17 +60,6 @@ namespace JobSpace.Static.AI
             }
         }
 
-        public void RecalculateHinge()
-        {
-            double remaining = TotalWidth - (2 * Wrap) - (2 * BoardWidth) - Spine;
-            double calculatedHinge = remaining / 2.0;
-
-            // Перевіряємо, що значення адекватне (наприклад, від 3 до 15 мм)
-            if (calculatedHinge >= 3 && calculatedHinge <= 15)
-            {
-                Hinge = calculatedHinge;
-            }
-        }
     }
 
 
@@ -87,25 +76,7 @@ namespace JobSpace.Static.AI
             string mimeType = ext == ".png" ? "image/png" : "image/jpeg";
             string dataUrl = $"data:{mimeType};base64,{base64Image}";
 
-            string prompt = @"Analyze this hardcover book cover layout diagram (схема твердої палітурки).
-Find the exact numeric dimensions in millimeters using these visual rules:
-- ""board_width"" and ""board_height"": Look inside the ""Сторонка"" (cover board) rectangle for the format ""WIDTH x HEIGHT"" (e.g., ""208 x 216""). The first number is board_width, the second number is board_height. These are SMALLER than total_width and total_height.
-- ""rasstav_mm"": The number labeled ""Расстав"" (between board and spine).
-- ""spine"": The number labeled ""Корешок"" (the center vertical strip).
-- ""wrap"": The outer margin number labeled ""На загин"" (top, bottom, left, and right edges).
-- ""total_width"": The LARGEST number located along the very bottom outer edge of the entire diagram (sum of wrap + board_width + rasstav_mm + spine + rasstav_mm + board_width + wrap).
-- ""total_height"": The number located along the very right outer edge of the entire diagram (sum of wrap + board_height + wrap).
-
-Return ONLY a valid JSON object matching this exact structure, with no markdown (no ```json) and no explanations:
-{
-  ""board_width"": number,
-  ""board_height"": number,
-  ""rasstav_mm"": number,
-  ""spine"": number,
-  ""wrap"": number,
-  ""total_width"": number,
-  ""total_height"": number
-}";
+            string prompt = PromptService.GetPrompt("ai_pdf_hardcover.txt");
 
             // 2. Формуємо тіло запиту в OpenAI-форматі для LM Studio
             var requestBody = new

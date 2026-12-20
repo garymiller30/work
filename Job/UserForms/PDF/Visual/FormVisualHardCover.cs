@@ -199,14 +199,31 @@ namespace JobSpace.UserForms.PDF.Visual
 
                             var schema = await AI_HardCoverRecognizer.RecognizeAsync(ofd.FileName, _context.UserProfile.Settings.GetAISettings());
                             schema?.Normalize();
-                            schema?.RecalculateHinge();
 
                             btn_load_schema.Text = old_text;
 
                             if (schema == null || !schema.IsValid())
                             {
-                                MessageBox.Show("Не вдалося розпізнати схему на зображенні або схема некоректна.", "Помилка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                var str = schema == null ? "Схема не розпізнана." : "Схема некоректна.";
+
+                                if (schema != null)
+                                {
+                                    str += $"\n\nРозпізнана схема:\n" +
+                                        $"BoardWidth: {schema.BoardWidth}\n" +
+                                        $"BoardHeight: {schema.BoardHeight}\n" +
+                                        $"Hinge: {schema.Hinge}\n" +
+                                        $"Spine: {schema.Spine}\n" +
+                                        $"Wrap: {schema.Wrap}\n" +
+                                        $"TotalWidth: {schema.TotalWidth}\n" +
+                                        $"TotalHeight: {schema.TotalHeight}";
+                                }
+
+                                MessageBox.Show(str, "Помилка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 return;
+                            }
+                            else
+                            {
+                                MessageBox.Show("Схема розпізнана успішно.", "Інформація", MessageBoxButtons.OK, MessageBoxIcon.Information);
                             }
 
                             
