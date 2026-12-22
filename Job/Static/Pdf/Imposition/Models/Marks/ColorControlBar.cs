@@ -27,34 +27,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         public static JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
         {
-            WriteIndented = false,
-            TypeInfoResolver = new DefaultJsonTypeInfoResolver
-            {
-                Modifiers =
-        {
-            ti =>
-            {
-                if (ti.Type == typeof(IPrimitive))
-                {
-                    ti.PolymorphismOptions = new JsonPolymorphismOptions
-                    {
-                        TypeDiscriminatorPropertyName = "$type",
-                        //WriteDiscriminatorOnWrite = true,
-                        IgnoreUnrecognizedTypeDiscriminators = true,
-                        DerivedTypes =
-                        {
-                            new JsonDerivedType(typeof(Triangle), "triangle"),
-                            new JsonDerivedType(typeof(Rectangle), "rectangle"),
-                            new JsonDerivedType(typeof(Line), "line"),
-                            new JsonDerivedType(typeof(Circle), "circle"),
-                            new JsonDerivedType(typeof(Figure), "figure"),
-                            new JsonDerivedType(typeof(Group), "group"),
-                        }
-                    };
-                }
-            }
-        }
-            }
+            WriteIndented = false
         };
 
         public ColorControlWidthMode WidthMode { get; set; } = ColorControlWidthMode.Static;

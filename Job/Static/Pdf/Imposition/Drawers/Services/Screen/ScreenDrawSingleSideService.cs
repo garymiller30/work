@@ -40,8 +40,9 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             //draw background marks
             PdfMarksService.RecalcMarkCoordFront(sheet);
             TextMarksService.RecalcMarkCoordFront(sheet, textVariablesService);
+            ColorControlBarsService.RecalcMarkCoordFront(sheet);
 
-            DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService);
+            DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService, productPart);
 
             // draw pages
             foreach (var page in templateContainer.TemplatePages)
@@ -50,18 +51,29 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             }
 
             //draw foreground marks
-            DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService);
+            DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService, productPart);
 
             g.Dispose();
 
             return bitmap;
         }
 
-        public static void DrawContainerMarksFront(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService)
+        public static void DrawContainerMarksFront(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService, ProductPart? productPart = null)
         {
             DrawPdfMarksFront(g, sheet, container, foreground, h);
             DrawTextMarksFront(g, container, foreground, h, textVariablesService);
+            DrawColorBarsFront(g, sheet, container, foreground, h, productPart);
+        }
 
+        private static void DrawColorBarsFront(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, ProductPart? productPart)
+        {
+            foreach (var mark in container.ColorBars.Where(x => x.Parameters.IsFront && x.Enable && x.IsForeground == foreground))
+            {
+                JobSpace.UC.PDF.Marks.ColorControlBar.ColorControlPreviewRenderer.DrawMarkOnSheet(
+                    g, mark, mark.Front, mark.Angle, h, (float)ScreenDrawer.ZoomFactor, sheet, productPart, isFront: true);
+            }
+
+            container.Containers.ForEach(x => DrawColorBarsFront(g, sheet, x, foreground, h, productPart));
         }
 
         private static void DrawTextMarksFront(Graphics g, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService)
@@ -197,10 +209,11 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
         }
 
 
-        public static void DrawSheetMarksFront(Graphics g, TemplateSheet sheet, bool foreground, int h, TextVariablesService textVariablesService)
+        public static void DrawSheetMarksFront(Graphics g, TemplateSheet sheet, bool foreground, int h, TextVariablesService textVariablesService, ProductPart? productPart = null)
         {
             DrawPdfMarksFront(g, sheet, sheet.Marks, foreground, h);
             DrawTextMarksFront(g, sheet.Marks, foreground, h, textVariablesService);
+            DrawColorBarsFront(g, sheet, sheet.Marks, foreground, h, productPart);
         }
 
         private static void DrawSheetSafeField(Graphics g, TemplateSheet sheet)
@@ -311,8 +324,8 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
 
             if (page.Marks != null)
             {
-                DrawContainerMarksFront(g, sheet, page.Marks, foreground: false, sH, textVariablesService);
-                DrawContainerMarksFront(g, sheet, page.Marks, foreground: true, sH, textVariablesService);
+                DrawContainerMarksFront(g, sheet, page.Marks, foreground: false, sH, textVariablesService, productPart);
+                DrawContainerMarksFront(g, sheet, page.Marks, foreground: true, sH, textVariablesService, productPart);
             }
 
             DrawCropsMark(g, page, sH);

@@ -1,6 +1,7 @@
 using JobSpace.Static.Pdf.Imposition.Models;
 using JobSpace.Static.Pdf.Imposition.Models.Marks;
 using JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives;
+using JobSpace.Static.Pdf.Imposition.Services;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -195,18 +196,16 @@ namespace JobSpace.UC.PDF.Marks.ColorControlBar
             double angle,
             int sheetHeightMm,
             float zoomFactor,
+            TemplateSheet sheet,
             ProductPart? productPart,
             bool isFront)
         {
             if (pos == null || mark.RowElementsId.Count == 0) return;
 
             var renderBar = mark;
-            var usedColors = productPart?.UsedColors?.Colors
-                ?.Where(c => (isFront ? c.IsFront : c.IsBack) && c.MarkColor != null)
-                .Select(c => c.MarkColor)
-                .ToList();
+            var usedColors = SheetColorResolver.Resolve(productPart, sheet, isFront);
 
-            if (usedColors != null && usedColors.Count > 0)
+            if (usedColors.Count > 0)
             {
                 renderBar = mark.ApplySheetColors(usedColors);
             }

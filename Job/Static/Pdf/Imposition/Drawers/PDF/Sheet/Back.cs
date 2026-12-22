@@ -1,4 +1,5 @@
 using JobSpace.Static.Pdf.Common;
+using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.ColorControl;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Crop;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Pdf;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text;
@@ -89,8 +90,10 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
                 {
                     DrawPdfMarks.Back(p, sheet, templatePage.Marks, foreground: false);
                     DrawTextMarks.Back(p, sheet, templatePage.Marks, foreground: false, imposParameters);
+                    DrawColorControlMarks.Back(p, impos, sheet, templatePage.Marks, foreground: false);
                     DrawPdfMarks.Back(p, sheet, templatePage.Marks, foreground: true);
                     DrawTextMarks.Back(p, sheet, templatePage.Marks, foreground: true, imposParameters);
+                    DrawColorControlMarks.Back(p, impos, sheet, templatePage.Marks, foreground: true);
                 }
 
                 Proof.DrawPageBack(p, sheet, templatePage, templatePage.Back, impos.Proof,imposParameters);
@@ -123,6 +126,7 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
         {
             DrawPdfMarks.Back(p, sheet, sheet.Marks, foreground);
             DrawTextMarks.Back(p, sheet, sheet.Marks, foreground,imposParameters);
+            DrawColorControlMarks.Back(p, impos, sheet, sheet.Marks, foreground);
             Proof.DrawSheet(p, sheet, impos.Proof,imposParameters);
         }
 
@@ -130,6 +134,7 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
         {
             PdfMarksService.RecalcMarkCoordBack(sheet);
             TextMarksService.RecalcMarkCoordBack(sheet, textVariablesService);
+            ColorControlBarsService.RecalcMarkCoordBack(sheet);
         }
     }
 }

@@ -33,8 +33,11 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             TextMarksService.RecalcMarkCoordFront(sheet, textVariablesService);
             TextMarksService.RecalcMarkCoordBack(sheet, textVariablesService);
 
-            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService);
-            ScreenDrawWorkAndTurnService.DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: false, (int)sheet.H, textVariablesService);
+            ColorControlBarsService.RecalcMarkCoordFront(sheet);
+            ColorControlBarsService.RecalcMarkCoordBack(sheet);
+
+            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService, productPart);
+            ScreenDrawWorkAndTurnService.DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: false, (int)sheet.H, textVariablesService, productPart);
 
             // draw pages
             foreach (var page in templateContainer.TemplatePages)
@@ -44,8 +47,8 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             }
             ScreenDrawWorkAndTurnService.DrawCropMarks(g, sheet);
             //draw foreground marks
-            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService);
-            ScreenDrawWorkAndTurnService.DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: true, (int)sheet.H, textVariablesService);
+            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService, productPart);
+            ScreenDrawWorkAndTurnService.DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: true, (int)sheet.H, textVariablesService, productPart);
             g.Dispose();
 
             return bitmap;

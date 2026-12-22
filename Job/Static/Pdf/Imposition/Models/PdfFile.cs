@@ -24,6 +24,34 @@ namespace JobSpace.Static.Pdf.Imposition.Models
         public bool IsMediaboxCentered { get; set; } = false;
 
         public PdfFilePage[] Pages { get; private set; }
+        public HashSet<string>? UsedColors { get; set; }
+
+        public HashSet<string> GetOrScanUsedColors()
+        {
+            if (UsedColors != null) return UsedColors;
+
+            var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(FileName) && File.Exists(FileName))
+            {
+                try
+                {
+                    var sfi = new JobSpace.Models.FileSystemInfoExt(FileName);
+                    PdfUtils.GetColorspaces(sfi);
+                    if (sfi.UsedColors != null)
+                    {
+                        foreach (var c in sfi.UsedColors)
+                            result.Add(c);
+                    }
+                }
+                catch
+                {
+                    // Ігноруємо помилки аналізу окремого файлу, щоб не блокувати прев'ю/експорт
+                }
+            }
+
+            UsedColors = result;
+            return UsedColors;
+        }
         public PdfFile(string fileName)
         {
             FileName = fileName;
