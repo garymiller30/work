@@ -30,8 +30,11 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             TextMarksService.RecalcMarkCoordFront(sheet, textVariablesService);
             TextMarksService.RecalcMarkCoordBack(sheet, textVariablesService);
 
-            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService);
-            DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: false, (int)sheet.H, textVariablesService);
+            ColorControlBarsService.RecalcMarkCoordFront(sheet);
+            ColorControlBarsService.RecalcMarkCoordBack(sheet);
+
+            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: false, (int)sheet.H, textVariablesService, productPart);
+            DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: false, (int)sheet.H, textVariablesService, productPart);
 
             // draw pages
             foreach (var page in templateContainer.TemplatePages)
@@ -41,16 +44,28 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
             }
             DrawCropMarks(g, sheet);
             //draw foreground marks
-            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService);
-            DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: true, (int)sheet.H, textVariablesService);
+            ScreenDrawSingleSideService.DrawSheetMarksFront(g, sheet, foreground: true, (int)sheet.H, textVariablesService, productPart);
+            DrawSheetMarksBack(g, sheet, sheet.Marks, foreground: true, (int)sheet.H, textVariablesService, productPart);
 
             return bitmap;
         }
 
-        public static void DrawSheetMarksBack(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService = null)
+        public static void DrawSheetMarksBack(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService = null, ProductPart? productPart = null)
         {
             DrawPdfMarkBack(g, sheet, container, foreground, h);
             DrawTextMarkBack(g, sheet, container, foreground, h, textVariablesService);
+            DrawColorBarsBack(g, sheet, container, foreground, h, productPart);
+        }
+
+        private static void DrawColorBarsBack(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, ProductPart? productPart)
+        {
+            foreach (var mark in container.ColorBars.Where(x => x.Parameters.IsBack && x.Enable && x.IsForeground == foreground))
+            {
+                JobSpace.UC.PDF.Marks.ColorControlBar.ColorControlPreviewRenderer.DrawMarkOnSheet(
+                    g, mark, mark.Back, mark.GetBackAngle(sheet.SheetPlaceType), h, (float)ScreenDrawer.ZoomFactor, sheet, productPart, isFront: false);
+            }
+
+            container.Containers.ForEach(x => DrawColorBarsBack(g, sheet, x, foreground, h, productPart));
         }
 
         private static void DrawTextMarkBack(Graphics g, TemplateSheet sheet, MarksContainer container, bool foreground, int h, TextVariablesService textVariablesService)
@@ -204,8 +219,8 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
 
             if (page.Marks != null)
             {
-                DrawSheetMarksBack(g, sheet, page.Marks, foreground: false, sH, textVariablesService);
-                DrawSheetMarksBack(g, sheet, page.Marks, foreground: true, sH, textVariablesService);
+                DrawSheetMarksBack(g, sheet, page.Marks, foreground: false, sH, textVariablesService, productPart);
+                DrawSheetMarksBack(g, sheet, page.Marks, foreground: true, sH, textVariablesService, productPart);
             }
 
         }
@@ -378,8 +393,8 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
 
             if (page.Marks != null)
             {
-                ScreenDrawSingleSideService.DrawContainerMarksFront(g, sheet, page.Marks, foreground: false, sH, textVariablesService);
-                ScreenDrawSingleSideService.DrawContainerMarksFront(g, sheet, page.Marks, foreground: true, sH, textVariablesService);
+                ScreenDrawSingleSideService.DrawContainerMarksFront(g, sheet, page.Marks, foreground: false, sH, textVariablesService, productPart);
+                ScreenDrawSingleSideService.DrawContainerMarksFront(g, sheet, page.Marks, foreground: true, sH, textVariablesService, productPart);
             }
 
         }

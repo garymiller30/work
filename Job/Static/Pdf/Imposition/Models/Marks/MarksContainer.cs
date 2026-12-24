@@ -16,6 +16,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
         public List<MarksContainer> Containers { get; set; } = new List<MarksContainer>();
         public List<PdfMark> Pdf { get; set; } = new List<PdfMark>();
         public List<TextMark> Text { get; set; } = new List<TextMark>();
+        public List<ColorControlBar> ColorBars { get; set; } = new List<ColorControlBar>();
 
         public void Add(params PdfMark[] marks)
         {
@@ -25,6 +26,10 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
         {
             Text.AddRange(marks);
         }
+        public void Add(params ColorControlBar[] marks)
+        {
+            ColorBars.AddRange(marks);
+        }
 
         public void Add(params MarksContainer[] marks)
         {
@@ -33,7 +38,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         public static void Save(MarksContainer group, string fileName)
         {
-            string jsonStr = JsonSerializer.Serialize(group);
+            string jsonStr = JsonSerializer.Serialize(group, ColorControlBar.SerializerOptions);
             File.WriteAllText(fileName, jsonStr);
         }
 
@@ -45,7 +50,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
         public static MarksContainer Load(string fileName)
         {
             string jsonStr = File.ReadAllText(fileName);
-            MarksContainer group = JsonSerializer.Deserialize<MarksContainer>(jsonStr);
+            MarksContainer group = JsonSerializer.Deserialize<MarksContainer>(jsonStr, ColorControlBar.SerializerOptions);
             return group;
         }
 
@@ -82,6 +87,26 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
                 foreach (MarksContainer container in Containers)
                 {
                     if (container.Delete(pdfMark))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public bool Delete(ColorControlBar bar)
+        {
+            if (ColorBars.Contains(bar))
+            {
+                ColorBars.Remove(bar);
+                return true;
+            }
+            else
+            {
+                foreach (MarksContainer container in Containers)
+                {
+                    if (container.Delete(bar))
                     {
                         return true;
                     }

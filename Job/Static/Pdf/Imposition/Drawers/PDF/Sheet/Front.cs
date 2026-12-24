@@ -1,4 +1,5 @@
 using JobSpace.Static.Pdf.Common;
+using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.ColorControl;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Crop;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Pdf;
 using JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text;
@@ -79,8 +80,10 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
                 {
                     DrawPdfMarks.Front(p, sheet, templatePage.Marks, foreground: false);
                     DrawTextMarks.Front(p, templatePage.Marks, foreground: false, imposParameters);
+                    DrawColorControlMarks.Front(p, impos, sheet, templatePage.Marks, foreground: false);
                     DrawPdfMarks.Front(p, sheet, templatePage.Marks, foreground: true);
                     DrawTextMarks.Front(p, templatePage.Marks, foreground: true, imposParameters);
+                    DrawColorControlMarks.Front(p, impos, sheet, templatePage.Marks, foreground: true);
                 }
 
                 Proof.DrawPage(p, templatePage, templatePage.Front, impos.Proof,imposParameters);
@@ -97,6 +100,7 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
         {
             DrawPdfMarks.Front(p, sheet, sheet.Marks, foreground);
             DrawTextMarks.Front(p, sheet.Marks, foreground, imposParameters);
+            DrawColorControlMarks.Front(p, impos, sheet, sheet.Marks, foreground);
 
             Proof.DrawSheet(p, sheet, impos.Proof, imposParameters);
         }
@@ -105,6 +109,7 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Sheet
         {
             PdfMarksService.RecalcMarkCoordFront(sheet);
             TextMarksService.RecalcMarkCoordFront(sheet, textVariablesService);
+            ColorControlBarsService.RecalcMarkCoordFront(sheet);
         }
 
         private static (double c_llx, double c_lly) GetClippingCoordinatesFront(PdfFile pdfFile, PdfFilePage pdfPage, TemplatePage templatePage)

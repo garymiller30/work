@@ -12,6 +12,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
     public class Figure : IPrimitive
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Name { get; set; } = "Figure";
         public List<IPrimitive> Primitives { get; set; } = new List<IPrimitive>();
 
 

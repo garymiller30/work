@@ -16,45 +16,56 @@ namespace JobSpace.UserForms.PDF.ImposItems
     public partial class MarkColorControl : UserControl
     {
         TextMark _mark;
-
-
+        MarkColor _color;
 
         public MarkColorControl()
         {
             InitializeComponent();
-
         }
 
         public void SetMark(TextMark mark)
         {
             _mark = mark;
-            var c = _mark.Color;
+            SetColor(_mark.Color);
+        }
 
-            cb_isOverprint.Checked = c.IsOverprint;
-            cb_isSpot.Checked = c.IsSpot;
+        public void SetColor(MarkColor color)
+        {
+            _color = color;
+            if (_color == null) return;
 
-            nud_c.Value = (decimal)c.C;
-            nud_m.Value = (decimal)c.M;
-            nud_y.Value = (decimal)c.Y;
-            nud_k.Value = (decimal)c.K;
+            cb_isOverprint.Checked = _color.IsOverprint;
+            cb_isSpot.Checked = _color.IsSpot;
 
-            tb_name.Text = c.Name;
+            nud_c.Value = Math.Clamp((decimal)_color.C, nud_c.Minimum, nud_c.Maximum);
+            nud_m.Value = Math.Clamp((decimal)_color.M, nud_m.Minimum, nud_m.Maximum);
+            nud_y.Value = Math.Clamp((decimal)_color.Y, nud_y.Minimum, nud_y.Maximum);
+            nud_k.Value = Math.Clamp((decimal)_color.K, nud_k.Minimum, nud_k.Maximum);
 
+            tb_name.Text = _color.Name ?? string.Empty;
+
+            tb_name.DataBindings.Clear();
+            btn_selectPantone.DataBindings.Clear();
             tb_name.DataBindings.Add("Enabled", cb_isSpot, "Checked");
             btn_selectPantone.DataBindings.Add("Enabled", cb_isSpot, "Checked");
         }
 
         public void UpdateMark()
         {
-            var c = _mark.Color;
-            c.IsOverprint = cb_isOverprint.Checked;
-            c.IsSpot = cb_isSpot.Checked;
-            c.Name = tb_name.Text;
-            c.C = (double)nud_c.Value;
-            c.M = (double)nud_m.Value;
-            c.Y = (double)nud_y.Value;
-            c.K = (double)nud_k.Value;
+            UpdateColor();
+        }
 
+        public void UpdateColor()
+        {
+            if (_color == null) return;
+
+            _color.IsOverprint = cb_isOverprint.Checked;
+            _color.IsSpot = cb_isSpot.Checked;
+            _color.Name = tb_name.Text;
+            _color.C = (double)nud_c.Value;
+            _color.M = (double)nud_m.Value;
+            _color.Y = (double)nud_y.Value;
+            _color.K = (double)nud_k.Value;
         }
 
         private void btn_selectPantone_Click(object sender, EventArgs e)

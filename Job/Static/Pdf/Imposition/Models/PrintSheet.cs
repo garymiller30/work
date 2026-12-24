@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using static IronPython.Modules._ast;
 
 namespace JobSpace.Static.Pdf.Imposition.Models
 {
@@ -28,8 +29,10 @@ namespace JobSpace.Static.Pdf.Imposition.Models
         public static PrintSheet ConvertTemplateSheetToPrintSheet(TemplateSheet sheet)
         {
             // Перетворюємо об'єкт у дерево нод і одразу десеріалізуємо у новий тип
-            var node = JsonSerializer.SerializeToNode(sheet);
-            var print = node.Deserialize<PrintSheet>();
+            //var node = JsonSerializer.SerializeToNode(sheet);
+            var node = JsonSerializer.Serialize(sheet, ColorControlBar.SerializerOptions);
+            var print = JsonSerializer.Deserialize<PrintSheet>(node, ColorControlBar.SerializerOptions);
+            //var print = node.Deserialize<PrintSheet>();
 
             if (print == null) throw new Exception("Can't convert TemplateSheet to PrintSheet");
 

@@ -4,6 +4,7 @@ using JobSpace.Static.Pdf.Imposition;
 using JobSpace.Static.Pdf.Imposition.Models;
 using JobSpace.Static.Pdf.Imposition.Models.Marks;
 using JobSpace.Static.Pdf.Imposition.Services;
+using JobSpace.UserForms.PDF.ImposItems.Marks;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -100,6 +101,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             {
                 return 2;
             }
+            else if (model is ColorControlBar)
+            {
+                return 1;
+            }
 
             return null;
 
@@ -114,6 +119,7 @@ namespace JobSpace.UserForms.PDF.ImposItems
                 if (group.Containers.Count > 0) list.AddRange(group.Containers);
                 if (group.Pdf.Count > 0) list.AddRange(group.Pdf);
                 if (group.Text.Count > 0) list.AddRange(group.Text);
+                if (group.ColorBars.Count > 0) list.AddRange(group.ColorBars);
 
                 return list;
             }
@@ -128,6 +134,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             else if (model is List<TextMark> textMarks)
             {
                 return textMarks;
+            }
+            else if (model is List<ColorControlBar> colorBars)
+            {
+                return colorBars;
             }
             return null;
         }
@@ -149,6 +159,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             {
                 return "Текст";
             }
+            else if (rowObject is List<ColorControlBar>)
+            {
+                return "Шкали";
+            }
             else if (rowObject is PdfMark pdfMark)
             {
                 return pdfMark.Name;
@@ -156,6 +170,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             else if (rowObject is TextMark textMark)
             {
                 return textMark.Name;
+            }
+            else if (rowObject is ColorControlBar colorBar)
+            {
+                return colorBar.Name;
             }
 
             return null;
@@ -176,6 +194,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
                 return true;
             }
             else if (model is List<TextMark> textMarks && textMarks.Count > 0)
+            {
+                return true;
+            }
+            else if (model is List<ColorControlBar> colorBars && colorBars.Count > 0)
             {
                 return true;
             }
@@ -244,6 +266,11 @@ namespace JobSpace.UserForms.PDF.ImposItems
                 _imposParam.Profile.ImposService.Marks.DeleteMark(textMark);
                 RefreshResourceTree();
             }
+            else if (tlv_MarksResources.SelectedObject is ColorControlBar colorBar)
+            {
+                _imposParam.Profile.ImposService.Marks.DeleteMark(colorBar);
+                RefreshResourceTree();
+            }
         }
         private void tsb_addPdfMark_Click(object sender, EventArgs e)
         {
@@ -275,6 +302,37 @@ namespace JobSpace.UserForms.PDF.ImposItems
             }
         }
 
+        private void tsb_ColorControlBar_Click(object sender, EventArgs e)
+        {
+            string? marksPath = _imposParam?.Profile?.ImposService?.MarksPath;
+            using (var form = new FormColorControlBar(null, marksPath))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK && _imposParam?.Profile?.ImposService?.Marks != null)
+                {
+                    var marksService = _imposParam.Profile.ImposService.Marks;
+                    MarksContainer? targetContainer = tlv_MarksResources.SelectedObject as MarksContainer;
+
+                    if (targetContainer == null)
+                    {
+                        var roots = marksService.GetResourceMarks();
+                        if (roots.Count > 0)
+                        {
+                            targetContainer = roots[0];
+                        }
+                        else
+                        {
+                            targetContainer = marksService.CreateGroup("Шкали");
+                            tlv_MarksResources.AddObject(targetContainer);
+                        }
+                    }
+
+                    marksService.AddMark(targetContainer, form.Bar);
+                    tlv_MarksResources.Expand(targetContainer);
+                    RefreshResourceTree();
+                }
+            }
+        }
+
         private void tlv_MarksResources_MouseDoubleClick(object sender, MouseEventArgs e)
         {
             if (tlv_MarksResources.SelectedObject is PdfMark mark)
@@ -295,6 +353,19 @@ namespace JobSpace.UserForms.PDF.ImposItems
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         _imposParam.Profile.ImposService.Marks.SaveResourceMarks();
+                        RefreshResourceTree();
+                    }
+                }
+            }
+            else if (tlv_MarksResources.SelectedObject is ColorControlBar colorBar)
+            {
+                string? marksPath = _imposParam?.Profile?.ImposService?.MarksPath;
+                using (var form = new FormColorControlBar(colorBar, marksPath))
+                {
+                    if (form.ShowDialog(this) == DialogResult.OK)
+                    {
+                        ApplyBarEdits(colorBar, form.Bar);
+                        _imposParam?.Profile?.ImposService?.Marks?.SaveResourceMarks();
                         RefreshResourceTree();
                     }
                 }
@@ -334,6 +405,11 @@ namespace JobSpace.UserForms.PDF.ImposItems
             {
                 //знайти мітку
                 DeleteMark(textMark);
+                RefreshSheetTree();
+            }
+            else if (tlv_ProductMarks.SelectedObject is ColorControlBar colorBar)
+            {
+                DeleteMark(colorBar);
                 RefreshSheetTree();
             }
         }
@@ -394,6 +470,16 @@ namespace JobSpace.UserForms.PDF.ImposItems
             }
         }
 
+        private void DeleteMark(ColorControlBar bar)
+        {
+            var target = GetTargetMarksContainer();
+            target?.Delete(bar);
+            if (tscb_TargetMarksType.SelectedIndex == 1)
+            {
+                SyncMasterPageMarksToPages();
+            }
+        }
+
         private void RefreshSheetTree()
         {
             if (tscb_TargetMarksType.SelectedIndex == 1)
@@ -410,13 +496,14 @@ namespace JobSpace.UserForms.PDF.ImposItems
             if (r is MarksContainer container) return 1;
             if (r is PdfMark) return 2;
             if (r is TextMark) return 3;
+            if (r is ColorControlBar) return 2;
             return null;
         }
         private bool ProductCanExpandGetterDelegate(object model)
         {
             if (model is MarksContainer container)
             {
-                if (container.Containers.Count > 0 || container.Pdf.Count > 0 || container.Text.Count > 0)
+                if (container.Containers.Count > 0 || container.Pdf.Count > 0 || container.Text.Count > 0 || container.ColorBars.Count > 0)
                 {
                     return true;
                 }
@@ -439,6 +526,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             {
                 return textMark.Name;
             }
+            else if (r is ColorControlBar bar)
+            {
+                return bar.Name;
+            }
 
             return null;
         }
@@ -451,6 +542,7 @@ namespace JobSpace.UserForms.PDF.ImposItems
                 if (container.Containers.Count > 0) list.AddRange(container.Containers);
                 if (container.Pdf.Count > 0) list.AddRange(container.Pdf);
                 if (container.Text.Count > 0) list.AddRange(container.Text);
+                if (container.ColorBars.Count > 0) list.AddRange(container.ColorBars);
                 return list;
             }
             return null;
@@ -479,6 +571,11 @@ namespace JobSpace.UserForms.PDF.ImposItems
                     {
                         var t = MarksService.Duplicate(textMark);
                         container.Text.Add(t);
+                    }
+                    else if (item is ColorControlBar bar)
+                    {
+                        var b = MarksService.Duplicate(bar);
+                        container.ColorBars.Add(b);
                     }
                 }
             }
@@ -529,6 +626,35 @@ namespace JobSpace.UserForms.PDF.ImposItems
                     }
                 }
             }
+            else if (tlv_ProductMarks.SelectedObject is ColorControlBar colorBar)
+            {
+                string? marksPath = _imposParam?.Profile?.ImposService?.MarksPath;
+                using (var form = new FormColorControlBar(colorBar, marksPath))
+                {
+                    if (form.ShowDialog(this) == DialogResult.OK)
+                    {
+                        ApplyBarEdits(colorBar, form.Bar);
+                        if (tscb_TargetMarksType.SelectedIndex == 1)
+                        {
+                            SyncMasterPageMarksToPages();
+                        }
+                        tlv_ProductMarks.RefreshObject(colorBar);
+                        _imposParam.ControlsBind.UpdatePreview();
+                    }
+                }
+            }
+        }
+
+        private static void ApplyBarEdits(ColorControlBar target, ColorControlBar source)
+        {
+            target.Name = source.Name;
+            target.WidthMode = source.WidthMode;
+            target.RowElementsId = source.RowElementsId;
+            target.Palette = source.Palette;
+            target.Parameters = source.Parameters;
+            target.Parent = source.Parent;
+            target.Angle = source.Angle;
+            target.IsForeground = source.IsForeground;
         }
 
         #endregion
@@ -542,6 +668,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             else if (((OLVListItem)e.Item).RowObject is TextMark textMark)
             {
                 textMark.Enable = e.Item.Checked;
+            }
+            else if (((OLVListItem)e.Item).RowObject is ColorControlBar colorBar)
+            {
+                colorBar.Enable = e.Item.Checked;
             }
 
             if (tscb_TargetMarksType.SelectedIndex == 1)
@@ -586,6 +716,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             {
                 _basket = textMark;
             }
+            else if (tlv_MarksResources.SelectedObject is ColorControlBar colorBar)
+            {
+                _basket = colorBar;
+            }
         }
 
         private void tsb_paste_Click(object sender, EventArgs e)
@@ -608,6 +742,11 @@ namespace JobSpace.UserForms.PDF.ImposItems
                     var t = MarksService.Duplicate(textMark);
                     container.Text.Add(t);
                 }
+                else if (_basket is ColorControlBar colorBar)
+                {
+                    var b = MarksService.Duplicate(colorBar);
+                    container.ColorBars.Add(b);
+                }
                 _imposParam.Profile.ImposService.Marks.SaveResourceMarks();
                 RefreshResourceTree();
             }
@@ -626,6 +765,10 @@ namespace JobSpace.UserForms.PDF.ImposItems
             else if (tlv_ProductMarks.SelectedObject is TextMark textMark)
             {
                 _basket = textMark;
+            }
+            else if (tlv_ProductMarks.SelectedObject is ColorControlBar colorBar)
+            {
+                _basket = colorBar;
             }
         }
 
@@ -648,6 +791,11 @@ namespace JobSpace.UserForms.PDF.ImposItems
                 {
                     var t = MarksService.Duplicate(textMark);
                     container.Text.Add(t);
+                }
+                else if (_basket is ColorControlBar colorBar)
+                {
+                    var b = MarksService.Duplicate(colorBar);
+                    container.ColorBars.Add(b);
                 }
                 RefreshSheetTree();
                 _imposParam.ControlsBind.UpdateSheet();

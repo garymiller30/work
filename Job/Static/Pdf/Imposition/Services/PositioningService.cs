@@ -68,25 +68,32 @@ namespace JobSpace.Static.Pdf.Imposition.Services
 
         public static void AnchorToAbsoluteCoordFront(RectangleD subject, TextMark mark, TextVariablesService textVariablesService)
         {
-            double w = mark.GetW(textVariablesService);
-            double h = mark.GetH(textVariablesService);
+            AnchorBoxFront(subject, mark, mark.Parameters, mark.GetW(textVariablesService), mark.GetH(textVariablesService));
+        }
 
+        public static void AnchorToAbsoluteCoordFront(RectangleD subject, ColorControlBar mark)
+        {
+            AnchorBoxFront(subject, mark, mark.Parameters, mark.GetW(null), mark.GetH(null));
+        }
+
+        private static void AnchorBoxFront(RectangleD subject, MarkAbstract mark, TextMarkParameters param, double w, double h)
+        {
             // Розміри габаритного прямокутника (bounding box) з урахуванням кута повороту
             double boxW = (mark.Angle == 90 || mark.Angle == 270) ? h : w;
             double boxH = (mark.Angle == 90 || mark.Angle == 270) ? w : h;
 
             // 1. Отримуємо координати точки прив'язки на батьківському об'єкті
-            (double px, double py) = GetAnchorCoefficientsFront(mark.Parameters.ParentAnchorPoint);
+            (double px, double py) = GetAnchorCoefficientsFront(param.ParentAnchorPoint);
 
             double parentAnchorX = subject.X1 + subject.W * px;
             double parentAnchorY = subject.Y1 + subject.H * py;
 
             // 2. Отримуємо коефіцієнти для точки прив'язки габаритного прямокутника самої мітки
-            (double mx, double my) = GetAnchorCoefficientsFront(mark.Parameters.MarkAnchorPoint);
+            (double mx, double my) = GetAnchorCoefficientsFront(param.MarkAnchorPoint);
 
             // Нижній лівий кут (X1, Y1) габаритного прямокутника мітки в системі координат PDF (Y знизу вгору)
-            double boxX1 = parentAnchorX - boxW * mx + mark.Parameters.Xofs;
-            double boxY1 = parentAnchorY - boxH * my + mark.Parameters.Yofs;
+            double boxX1 = parentAnchorX - boxW * mx + param.Xofs;
+            double boxY1 = parentAnchorY - boxH * my + param.Yofs;
 
             mark.Front = new PointD(boxX1, boxY1);
         }
@@ -98,7 +105,12 @@ namespace JobSpace.Static.Pdf.Imposition.Services
 
         public static void AnchorToAbsoluteCoordBack(RectangleD subject, TextMark mark, TextVariablesService textVariablesService, TemplateSheetPlaceType placeType = TemplateSheetPlaceType.Sheetwise)
         {
-            AnchorToToAbsoluteCoordBackTextMark(subject, mark, textVariablesService, placeType);
+            AnchorBoxBack(subject, mark, mark.Parameters, mark.GetW(textVariablesService), mark.GetH(textVariablesService), mark.GetBackAngle(placeType), placeType);
+        }
+
+        public static void AnchorToAbsoluteCoordBack(RectangleD subject, ColorControlBar mark, TemplateSheetPlaceType placeType = TemplateSheetPlaceType.Sheetwise)
+        {
+            AnchorBoxBack(subject, mark, mark.Parameters, mark.GetW(null), mark.GetH(null), mark.GetBackAngle(placeType), placeType);
         }
 
         private static (double pX, double pY) GetMarkAnchorCoefficientsBack(AnchorPoint anchor, bool isMirrored)
@@ -153,38 +165,32 @@ namespace JobSpace.Static.Pdf.Imposition.Services
             };
         }
 
-        static void AnchorToToAbsoluteCoordBackTextMark(RectangleD subject, TextMark mark, TextVariablesService textVariablesService, TemplateSheetPlaceType placeType = TemplateSheetPlaceType.Sheetwise)
+        static void AnchorBoxBack(RectangleD subject, MarkAbstract mark, TextMarkParameters param, double w, double h, double backAngle, TemplateSheetPlaceType placeType = TemplateSheetPlaceType.Sheetwise)
         {
-            double w = mark.GetW(textVariablesService);
-            double h = mark.GetH(textVariablesService);
-
-            // Кут на звороті
-            double backAngle = mark.GetBackAngle(placeType);
-
             // Розміри габаритного прямокутника мітки з урахуванням кута на звороті
             double boxW = (backAngle == 90 || backAngle == 270) ? h : w;
             double boxH = (backAngle == 90 || backAngle == 270) ? w : h;
 
             // 1. Отримуємо коефіцієнти для точки прив'язки на батьківському об'єкті
-            (double px, double py) = GetParentAnchorCoefficientsBack(mark.Parameters.ParentAnchorPoint, placeType);
+            (double px, double py) = GetParentAnchorCoefficientsBack(param.ParentAnchorPoint, placeType);
 
             double parentAnchorX = subject.X1 + subject.W * px;
             double parentAnchorY = subject.Y1 + subject.H * py;
 
             // 2. Зміщення точки прив'язки габаритного прямокутника з урахуванням дзеркалення
-            (double mx, double my) = GetMarkAnchorCoefficientsBack(mark.Parameters.MarkAnchorPoint, mark.Parameters.IsBackMirrored);
+            (double mx, double my) = GetMarkAnchorCoefficientsBack(param.MarkAnchorPoint, param.IsBackMirrored);
 
-            double xOfs = -mark.Parameters.Xofs;
-            double yOfs = mark.Parameters.Yofs;
+            double xOfs = -param.Xofs;
+            double yOfs = param.Yofs;
 
-            if (mark.Parameters.IsBackMirrored)
+            if (param.IsBackMirrored)
             {
-                xOfs = mark.Parameters.Xofs;
+                xOfs = param.Xofs;
             }
 
             if (placeType == TemplateSheetPlaceType.WorkAndTumble)
             {
-                yOfs = -mark.Parameters.Yofs;
+                yOfs = -param.Yofs;
             }
 
             // Нижній лівий кут (X1, Y1) габаритного прямокутника мітки на звороті

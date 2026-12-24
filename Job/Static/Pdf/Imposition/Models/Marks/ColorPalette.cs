@@ -104,45 +104,22 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         public Figure CreateFigure(Figure template, string colorId)
         {
-            var options = new JsonSerializerOptions
-            {
-                WriteIndented = false,
-                TypeInfoResolver = new DefaultJsonTypeInfoResolver
-                {
-                    Modifiers =
-                    {
-                        ti =>
-                        {
-                            if (ti.Type == typeof(IPrimitive))
-                            {
-                                ti.PolymorphismOptions = new JsonPolymorphismOptions
-                                {
-                                    TypeDiscriminatorPropertyName = "$type",
-                                    IgnoreUnrecognizedTypeDiscriminators = true,
-                                    DerivedTypes =
-                                    {
-                                        new JsonDerivedType(typeof(Triangle), "triangle"),
-                                        new JsonDerivedType(typeof(Rectangle), "rectangle"),
-                                        new JsonDerivedType(typeof(Line), "line"),
-                                        new JsonDerivedType(typeof(Circle), "circle"),
-                                        new JsonDerivedType(typeof(Figure), "figure"),
+            var fig = new Figure { Name = template.Name };
 
-                                    }
-                                };
-                            }
-                        }
-                    }
-                }
-            };
-
-            var fig = new Figure();
-
-            var json = JsonSerializer.Serialize(template.Primitives, options);
-            fig.Primitives = JsonSerializer.Deserialize<List<IPrimitive>>(json, options);
+            var json = JsonSerializer.Serialize(template.Primitives, ColorControlBar.SerializerOptions);
+            fig.Primitives = JsonSerializer.Deserialize<List<IPrimitive>>(json, ColorControlBar.SerializerOptions)
+                ?? new List<IPrimitive>();
 
             foreach (PrimitiveAbstract primitive in fig.Primitives)
             {
-                primitive.FillId = colorId;
+                primitive.Id = Guid.NewGuid().ToString();
+                if (!string.IsNullOrEmpty(colorId))
+                {
+                    if (!string.IsNullOrEmpty(primitive.FillId))
+                        primitive.FillId = colorId;
+                    if (!string.IsNullOrEmpty(primitive.StrokeId))
+                        primitive.StrokeId = colorId;
+                }
             }
             Elements.Add(fig);
             return fig;
@@ -200,12 +177,15 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
 
         public void ReplaceColor(string colorId, MarkColor color)
         {
-            var old_color = GetBaseColorById(colorId);
-            if (old_color != null)
+            var idx = BaseColors.FindIndex(x => x.Id == colorId);
+            if (idx >= 0)
             {
-                BaseColors.Remove(old_color);
-                color.Id = colorId;
-                BaseColors.Add(color);
+                var old = BaseColors[idx];
+                var replacement = color.Clone(preserveId: false);
+                replacement.Id = colorId;
+                replacement.IsDynamicSlot = old.IsDynamicSlot;
+                replacement.SlotIndex = old.SlotIndex;
+                BaseColors[idx] = replacement;
             }
         }
     }

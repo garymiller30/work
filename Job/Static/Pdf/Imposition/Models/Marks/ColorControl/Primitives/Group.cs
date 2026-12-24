@@ -10,6 +10,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
     public class Group : IPrimitive
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Name { get; set; } = "Group";
 
         public double Width { get; set; }
         public double Height { get; set; }
