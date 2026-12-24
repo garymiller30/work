@@ -23,7 +23,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
             p.moveto((From.X + x) * PdfHelper.mn, (From.Y + y) * PdfHelper.mn);
             p.lineto((To.X + x) * PdfHelper.mn, (To.Y + y) * PdfHelper.mn);
 
-            PdfHelper.CloseFillStroke(p,this);
+            PdfHelper.CloseFillStroke(p, palette, this);
 
             return x+w;
         }

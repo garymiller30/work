@@ -23,7 +23,10 @@ namespace UpdateHubPublisher
         private const string ManifestFileName = "version.json";
         private const string PluginManifestFileName = "plugin.json";
         private const string PluginCatalogFileName = "plugins.json";
+        private const string ReleaseChannel = "release";
+        private const string BetaChannel = "beta";
 
+        private readonly ComboBox _channelComboBox;
         private readonly TextBox _sourceFolderTextBox;
         private readonly TextBox _publishFolderTextBox;
         private readonly TextBox _versionTextBox;
@@ -31,6 +34,14 @@ namespace UpdateHubPublisher
         private readonly TextBox _blacklistTextBox;
         private readonly TextBox _changelogTextBox;
         private readonly TextBox _previewTextBox;
+
+        private readonly Dictionary<string, string> _sourceFoldersByChannel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { ReleaseChannel, string.Empty },
+            { BetaChannel, string.Empty }
+        };
+        private string _activeChannel = ReleaseChannel;
+        private bool _isSwitchingChannel;
 
         private readonly TextBox _pluginFileTextBox;
         private readonly TextBox _pluginPublishFolderTextBox;
@@ -60,25 +71,31 @@ namespace UpdateHubPublisher
             tabs.TabPages.Add(pluginTab);
             Controls.Add(tabs);
 
-            var root = CreateRootTable(8, 130);
+            var root = CreateRootTable(9, 130);
             releaseTab.Controls.Add(root);
 
-            _sourceFolderTextBox = AddPathRow(root, 0, "Source bin/Release:", BrowseSourceFolder);
-            _publishFolderTextBox = AddPathRow(root, 1, "IIS publish path:", BrowsePublishFolder);
+            _channelComboBox = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+            _channelComboBox.Items.AddRange(new object[] { ReleaseChannel, BetaChannel });
+            _channelComboBox.SelectedIndex = 0;
+            _channelComboBox.SelectedIndexChanged += ChannelComboBox_SelectedIndexChanged;
+            AddRow(root, 0, "Channel:", _channelComboBox);
+
+            _sourceFolderTextBox = AddPathRow(root, 1, "Source bin/Release:", BrowseSourceFolder);
+            _publishFolderTextBox = AddPathRow(root, 2, "IIS publish path:", BrowsePublishFolder);
 
             _versionTextBox = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
-            AddRow(root, 2, "ActiveWorks version:", _versionTextBox);
+            AddRow(root, 3, "ActiveWorks version:", _versionTextBox);
 
             _updateTypeComboBox = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
             _updateTypeComboBox.Items.AddRange(new object[] { UpdateType.Critical, UpdateType.Recommended, UpdateType.Optional });
             _updateTypeComboBox.SelectedIndex = 1;
-            AddRow(root, 3, "Update type:", _updateTypeComboBox);
+            AddRow(root, 4, "Update type:", _updateTypeComboBox);
 
             _blacklistTextBox = new TextBox { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical };
-            AddRow(root, 4, "Blacklist masks:", _blacklistTextBox, 120);
+            AddRow(root, 5, "Blacklist masks:", _blacklistTextBox, 120);
 
             _changelogTextBox = new TextBox { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical };
-            AddRow(root, 5, "Changelog:", _changelogTextBox, 140);
+            AddRow(root, 6, "Changelog:", _changelogTextBox, 140);
 
             var buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, AutoSize = true };
             var generateButton = new Button { Text = "Generate Manifest", AutoSize = true };
@@ -90,10 +107,10 @@ namespace UpdateHubPublisher
             buttonPanel.Controls.Add(generateButton);
             buttonPanel.Controls.Add(publishButton);
             buttonPanel.Controls.Add(saveBlacklistButton);
-            AddRow(root, 6, "Actions:", buttonPanel);
+            AddRow(root, 7, "Actions:", buttonPanel);
 
             _previewTextBox = CreatePreviewTextBox();
-            AddRow(root, 7, "version.json:", _previewTextBox, 220);
+            AddRow(root, 8, "version.json:", _previewTextBox, 220);
 
             _blacklistTextBox.Text = string.Join(Environment.NewLine, new[]
             {
@@ -959,16 +976,72 @@ namespace UpdateHubPublisher
             }
         }
 
+        private string GetSelectedChannel()
+        {
+            var selected = _channelComboBox?.SelectedItem as string;
+            return string.Equals(selected, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                ? BetaChannel
+                : ReleaseChannel;
+        }
+
+        private static string GetChannelPublishRoot(string publishRoot, string channel)
+        {
+            return string.Equals(channel, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(publishRoot, BetaChannel)
+                : publishRoot;
+        }
+
+        private static string BuildPackagePath(string channel, string version)
+        {
+            var packageRelative = string.Equals(channel, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                ? PathUtility.CombineUrl(BetaChannel, PathUtility.CombineUrl("releases", version))
+                : PathUtility.CombineUrl("releases", version);
+            return PathUtility.EnsureTrailingSlash(packageRelative);
+        }
+
+        private void ChannelComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isSwitchingChannel)
+            {
+                return;
+            }
+
+            _sourceFoldersByChannel[_activeChannel] = (_sourceFolderTextBox.Text ?? string.Empty).Trim();
+            _activeChannel = GetSelectedChannel();
+            _sourceFolderTextBox.Text = _sourceFoldersByChannel.TryGetValue(_activeChannel, out var folder)
+                ? folder
+                : string.Empty;
+            _currentManifest = null;
+            _previewTextBox.Clear();
+            RefreshActiveWorksVersion();
+        }
+
         private void PublishRelease()
         {
             try
             {
                 SaveBlacklist();
                 SaveState();
+                var channel = GetSelectedChannel();
                 var publishRoot = RequireDirectory(_publishFolderTextBox.Text, "IIS publish path");
-                var manifest = _currentManifest ?? BuildManifest();
-                ApplyChangelogHistory(manifest, publishRoot);
-                var releaseRoot = Path.Combine(publishRoot, "releases", manifest.Version);
+                var manifest = _currentManifest != null && string.Equals(_currentManifest.Channel, channel, StringComparison.OrdinalIgnoreCase)
+                    ? _currentManifest
+                    : BuildManifest();
+                var channelRoot = GetChannelPublishRoot(publishRoot, channel);
+
+                var confirm = MessageBox.Show(
+                    this,
+                    $"Publish version {manifest.Version} to channel '{channel}'?{Environment.NewLine}{Environment.NewLine}Target: {channelRoot}",
+                    "Confirm Publish",
+                    MessageBoxButtons.YesNo,
+                    channel == BetaChannel ? MessageBoxIcon.Question : MessageBoxIcon.Warning);
+                if (confirm != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                ApplyChangelogHistory(manifest, channelRoot);
+                var releaseRoot = Path.Combine(channelRoot, "releases", manifest.Version);
 
                 if (Directory.Exists(releaseRoot))
                 {
@@ -986,11 +1059,11 @@ namespace UpdateHubPublisher
                 }
 
                 UpdateManifestSerializer.SaveToFile(manifest, Path.Combine(releaseRoot, ManifestFileName));
-                UpdateManifestSerializer.SaveToFile(manifest, Path.Combine(publishRoot, ManifestFileName));
+                UpdateManifestSerializer.SaveToFile(manifest, Path.Combine(channelRoot, ManifestFileName));
 
                 _currentManifest = manifest;
                 _previewTextBox.Text = UpdateManifestSerializer.Serialize(manifest);
-                MessageBox.Show(this, "Release successfully published.", "Update Hub Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, $"Version {manifest.Version} successfully published to '{channel}' channel.", "Update Hub Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -1063,14 +1136,16 @@ namespace UpdateHubPublisher
                 });
             }
 
+            var channel = GetSelectedChannel();
             return new UpdateManifest
             {
                 Version = version,
                 UpdateType = selectedType.ToString(),
                 Changelog = (_changelogTextBox.Text ?? string.Empty).Trim(),
                 IgnoredFiles = blacklist,
-                PackagePath = PathUtility.EnsureTrailingSlash(PathUtility.CombineUrl("releases", version)),
+                PackagePath = BuildPackagePath(channel, version),
                 PublishedAtUtc = DateTime.UtcNow.ToString("O"),
+                Channel = channel,
                 Files = files.OrderBy(x => x.Path, StringComparer.OrdinalIgnoreCase).ToList()
             };
         }
@@ -1416,16 +1491,41 @@ namespace UpdateHubPublisher
                 return;
             }
 
+            var selectedChannel = ReleaseChannel;
             foreach (var item in LoadKeyValues(filePath))
             {
                 if (item.Key.Equals("SourceFolder", StringComparison.OrdinalIgnoreCase))
                 {
-                    _sourceFolderTextBox.Text = item.Value;
+                    _sourceFoldersByChannel[ReleaseChannel] = item.Value;
+                }
+                else if (item.Key.Equals("BetaSourceFolder", StringComparison.OrdinalIgnoreCase))
+                {
+                    _sourceFoldersByChannel[BetaChannel] = item.Value;
                 }
                 else if (item.Key.Equals("PublishFolder", StringComparison.OrdinalIgnoreCase))
                 {
                     _publishFolderTextBox.Text = item.Value;
                 }
+                else if (item.Key.Equals("Channel", StringComparison.OrdinalIgnoreCase))
+                {
+                    selectedChannel = string.Equals(item.Value, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                        ? BetaChannel
+                        : ReleaseChannel;
+                }
+            }
+
+            _isSwitchingChannel = true;
+            try
+            {
+                _activeChannel = selectedChannel;
+                _channelComboBox.SelectedItem = selectedChannel;
+                _sourceFolderTextBox.Text = _sourceFoldersByChannel.TryGetValue(selectedChannel, out var folder)
+                    ? folder
+                    : string.Empty;
+            }
+            finally
+            {
+                _isSwitchingChannel = false;
             }
 
             RefreshActiveWorksVersion();
@@ -1470,9 +1570,12 @@ namespace UpdateHubPublisher
 
         private void SaveState()
         {
+            _sourceFoldersByChannel[GetSelectedChannel()] = (_sourceFolderTextBox.Text ?? string.Empty).Trim();
             SaveKeyValues(GetStateFilePath(), new[]
             {
-                "SourceFolder=" + ((_sourceFolderTextBox.Text ?? string.Empty).Trim()),
+                "Channel=" + GetSelectedChannel(),
+                "SourceFolder=" + (_sourceFoldersByChannel.TryGetValue(ReleaseChannel, out var releaseSource) ? releaseSource : string.Empty),
+                "BetaSourceFolder=" + (_sourceFoldersByChannel.TryGetValue(BetaChannel, out var betaSource) ? betaSource : string.Empty),
                 "PublishFolder=" + ((_publishFolderTextBox.Text ?? string.Empty).Trim())
             });
         }

@@ -15,6 +15,88 @@ namespace ActiveWorks
         private const string LicenseInactiveStatusText = "Оновлення недоступні: підписка неактивна.";
         private const string LicenseReforceCheckText = "Перевіряю оновлення...";
 
+        private ToolStripDropDownButton _updateChannelDropDownButton;
+        private ToolStripMenuItem _releaseChannelMenuItem;
+        private ToolStripMenuItem _betaChannelMenuItem;
+
+        private void InitializeUpdateChannelSelector()
+        {
+            _releaseChannelMenuItem = new ToolStripMenuItem("Release (стабільна)");
+            _betaChannelMenuItem = new ToolStripMenuItem("Beta (тестова)");
+            _releaseChannelMenuItem.Click += async (s, e) => await SwitchUpdateChannelAsync(UpdateClientService.ReleaseChannel);
+            _betaChannelMenuItem.Click += async (s, e) => await SwitchUpdateChannelAsync(UpdateClientService.BetaChannel);
+
+            _updateChannelDropDownButton = new ToolStripDropDownButton
+            {
+                Name = "toolStripDropDownButtonUpdateChannel",
+                DisplayStyle = ToolStripItemDisplayStyle.Text,
+                ShowDropDownArrow = true,
+                ToolTipText = "Вибір каналу оновлень (Release / Beta)"
+            };
+            _updateChannelDropDownButton.DropDownItems.Add(_releaseChannelMenuItem);
+            _updateChannelDropDownButton.DropDownItems.Add(_betaChannelMenuItem);
+
+            var buttonIndex = statusStripMain.Items.IndexOf(toolStripSplitButton_check_update);
+            if (buttonIndex >= 0)
+            {
+                statusStripMain.Items.Insert(buttonIndex, _updateChannelDropDownButton);
+            }
+            else
+            {
+                statusStripMain.Items.Add(_updateChannelDropDownButton);
+            }
+
+            RefreshUpdateChannelSelector();
+        }
+
+        private void RefreshUpdateChannelSelector()
+        {
+            if (_updateChannelDropDownButton == null)
+            {
+                return;
+            }
+
+            var isBeta = IsBetaChannelSelected();
+            _updateChannelDropDownButton.Text = isBeta ? "[BETA]" : "Release";
+            _updateChannelDropDownButton.ToolTipText = isBeta
+                ? "Канал оновлень: Beta (тестова версія)"
+                : "Канал оновлень: Release (стабільна версія)";
+            _releaseChannelMenuItem.Checked = !isBeta;
+            _betaChannelMenuItem.Checked = isBeta;
+        }
+
+        private async Task SwitchUpdateChannelAsync(string channel)
+        {
+            var normalizedChannel = UpdateClientService.NormalizeChannel(channel);
+            if (string.Equals(_updateClientService.CurrentChannel, normalizedChannel, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Settings.Default.UpdateChannel = normalizedChannel;
+            Settings.Default.LastSkippedUpdateVersion = string.Empty;
+            Settings.Default.Save();
+
+            RefreshUpdateChannelSelector();
+            toolStripStatusLabelUpdate.Text = normalizedChannel == UpdateClientService.BetaChannel
+                ? "Канал: [BETA]. Перевіряю оновлення..."
+                : "Канал: Release. Перевіряю оновлення...";
+            toolStripStatusLabelUpdate.ToolTipText = string.Empty;
+
+            await CheckForUpdatesAsync();
+        }
+
+        private bool IsBetaChannelSelected()
+        {
+            return string.Equals(_updateClientService?.CurrentChannel, UpdateClientService.BetaChannel, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool IsBetaManifest(UpdateHubShared.UpdateManifest manifest)
+        {
+            return string.Equals(manifest?.Channel, UpdateClientService.BetaChannel, StringComparison.OrdinalIgnoreCase)
+                || IsBetaChannelSelected();
+        }
+
         private void InitializeLicenseStatus()
         {
             if (_licenseClientService == null || !_licenseClientService.IsConfigured)
@@ -57,7 +139,9 @@ namespace ActiveWorks
 
                 if (result.IsDisabled || !result.IsUpdateAvailable)
                 {
-                    toolStripStatusLabelUpdate.Text = "Оновлення недоступні.";
+                    toolStripStatusLabelUpdate.Text = IsBetaChannelSelected()
+                        ? "Оновлення недоступні [BETA]."
+                        : "Оновлення недоступні.";
                     toolStripStatusLabelUpdate.ToolTipText = "";
                     return;
                 }
@@ -91,12 +175,13 @@ namespace ActiveWorks
 
         private void ShowCriticalUpdate(UpdateCheckResult result)
         {
+            var betaPrefix = IsBetaManifest(result.Manifest) ? "[BETA] " : string.Empty;
             var message =
-                $"Доступне критичне оновлення {result.Manifest.Version}.{Environment.NewLine}{Environment.NewLine}" +
+                $"Доступне критичне {betaPrefix}оновлення {result.Manifest.Version}.{Environment.NewLine}{Environment.NewLine}" +
                 $"{BuildUpdateSummary(result)}{Environment.NewLine}{Environment.NewLine}" +
                 "Програму буде закрито для встановлення оновлення.";
 
-            MessageBox.Show(this, message, "Критичне оновлення", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, message, $"{betaPrefix}Критичне оновлення", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             StartUpdateAndClose();
         }
 
@@ -107,13 +192,14 @@ namespace ActiveWorks
                 return;
             }
 
+            var betaPrefix = IsBetaManifest(result.Manifest) ? "[BETA] " : string.Empty;
             var updateButton = new TaskDialogButton("Оновити зараз");
             var laterButton = new TaskDialogButton("Пізніше");
 
             var page = new TaskDialogPage
             {
-                Caption = "Оновлення доступне",
-                Heading = $"Доступне рекомендоване оновлення {result.Manifest.Version}",
+                Caption = $"{betaPrefix}Оновлення доступне",
+                Heading = $"Доступне рекомендоване {betaPrefix}оновлення {result.Manifest.Version}",
                 Text = "Доступна нова версія програми.",
                 Icon = TaskDialogIcon.Information,
                 AllowCancel = true,
@@ -142,7 +228,8 @@ namespace ActiveWorks
 
         private void ShowOptionalUpdate(UpdateCheckResult result)
         {
-            toolStripStatusLabelUpdate.Text = $"Доступне необов'язкове оновлення {result.Manifest.Version}. Натисніть для встановлення.";
+            var betaPrefix = IsBetaManifest(result.Manifest) ? "[BETA] " : string.Empty;
+            toolStripStatusLabelUpdate.Text = $"Доступне необов'язкове {betaPrefix}оновлення {result.Manifest.Version}. Натисніть для встановлення.";
             toolStripStatusLabelUpdate.ToolTipText = BuildUpdateSummary(result);
         }
 

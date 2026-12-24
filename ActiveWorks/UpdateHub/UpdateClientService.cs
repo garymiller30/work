@@ -15,6 +15,9 @@ namespace ActiveWorks.UpdateHub
 {
     internal sealed class UpdateClientService
     {
+        public const string ReleaseChannel = "release";
+        public const string BetaChannel = "beta";
+
         private readonly string _manifestUrl;
         private readonly string _applicationDirectory;
         private readonly LicenseClientService _licenseClientService;
@@ -25,6 +28,15 @@ namespace ActiveWorks.UpdateHub
             _applicationDirectory = applicationDirectory;
             _licenseClientService = licenseClientService;
         }
+
+        public static string NormalizeChannel(string channel)
+        {
+            return string.Equals(channel, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                ? BetaChannel
+                : ReleaseChannel;
+        }
+
+        public string CurrentChannel => NormalizeChannel(Settings.Default.UpdateChannel);
 
         public bool IsConfigured =>
             Settings.Default.UpdateHubEnabled &&
@@ -123,9 +135,27 @@ namespace ActiveWorks.UpdateHub
 
         private Uri GetManifestUri()
         {
+            var channel = CurrentChannel;
             if (IsLicenseServerEnabled() && !string.IsNullOrWhiteSpace(Settings.Default.LicenseServerUrl))
             {
-                return new Uri(new Uri(PathUtility.EnsureTrailingSlash(Settings.Default.LicenseServerUrl)), "api/updates/manifest");
+                var relativePath = string.Equals(channel, BetaChannel, StringComparison.OrdinalIgnoreCase)
+                    ? "api/updates/manifest?channel=beta"
+                    : "api/updates/manifest";
+                return new Uri(new Uri(PathUtility.EnsureTrailingSlash(Settings.Default.LicenseServerUrl)), relativePath);
+            }
+
+            if (string.Equals(channel, BetaChannel, StringComparison.OrdinalIgnoreCase))
+            {
+                var baseUri = new Uri(_manifestUrl);
+                var path = baseUri.AbsolutePath;
+                var lastSlash = path.LastIndexOf('/');
+                var builder = new UriBuilder(baseUri)
+                {
+                    Path = lastSlash >= 0
+                        ? path.Substring(0, lastSlash + 1) + "beta/" + path.Substring(lastSlash + 1)
+                        : "beta/" + path
+                };
+                return builder.Uri;
             }
 
             return new Uri(_manifestUrl);

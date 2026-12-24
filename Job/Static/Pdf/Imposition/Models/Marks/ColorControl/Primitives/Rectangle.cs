@@ -16,11 +16,14 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
 
         public double Draw(PDFlib p,ColorPalette palette, double x, double y, double w, double h)
         {
-            double tint = (Tint / 100);
+            double rx = x + (Coord?.X ?? 0);
+            double ry = y + (Coord?.Y ?? 0);
+            double rw = W > 0 ? W : w;
+            double rh = H > 0 ? H : h;
 
             PdfHelper.SetFillStroke(p, palette,this);
-            p.rect(x * PdfHelper.mn, y * PdfHelper.mn, w * PdfHelper.mn,h * PdfHelper.mn);
-            PdfHelper.CloseFillStroke(p,this);
+            p.rect(rx * PdfHelper.mn, ry * PdfHelper.mn, rw * PdfHelper.mn, rh * PdfHelper.mn);
+            PdfHelper.CloseFillStroke(p, palette, this);
 
             return x+w;
         }

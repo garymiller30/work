@@ -52,7 +52,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
             return group;
         }
 
-        public MarkColor GetBaseColorById(string id)
+        public MarkColor? GetBaseColorById(string id)
         {
             var color = BaseColors.FirstOrDefault(x => x.Id == id);
             return color;
@@ -173,6 +173,69 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks
         public IPrimitive FindRectangleByColorId(string colorId, double tint)
         {
             return Elements.FirstOrDefault(x => (x is Rectangle r) && r.FillId == colorId && r.Tint == tint);
+        }
+
+        public int RemapMissingColors(Figure figure)
+        {
+            if (figure?.Primitives == null || BaseColors.Count == 0) return 0;
+
+            var colorMap = new Dictionary<string, string>();
+            int nextIdx = 0;
+            int remapped = 0;
+
+            string ResolveId(string? id)
+            {
+                if (string.IsNullOrEmpty(id)) return id ?? string.Empty;
+                if (GetBaseColorById(id) != null) return id;
+
+                if (!colorMap.TryGetValue(id, out var replacement))
+                {
+                    replacement = BaseColors[nextIdx % BaseColors.Count].Id;
+                    colorMap[id] = replacement;
+                    nextIdx++;
+                }
+
+                remapped++;
+                return replacement;
+            }
+
+            foreach (var prim in figure.Primitives.OfType<PrimitiveAbstract>())
+            {
+                if (!string.IsNullOrEmpty(prim.FillId))
+                    prim.FillId = ResolveId(prim.FillId);
+                if (!string.IsNullOrEmpty(prim.StrokeId))
+                    prim.StrokeId = ResolveId(prim.StrokeId);
+            }
+
+            return remapped;
+        }
+
+        public void SyncFigureInGroups(Figure updated)
+        {
+            if (updated == null) return;
+
+            void SyncItems(List<IPrimitive> items)
+            {
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (items[i] is Figure fig && fig.Id == updated.Id && !ReferenceEquals(fig, updated))
+                    {
+                        var json = JsonSerializer.Serialize(updated.Primitives, ColorControlBar.SerializerOptions);
+                        fig.Name = updated.Name;
+                        fig.Primitives = JsonSerializer.Deserialize<List<IPrimitive>>(json, ColorControlBar.SerializerOptions)
+                            ?? new List<IPrimitive>();
+                    }
+                    else if (items[i] is Group nested)
+                    {
+                        SyncItems(nested.Items);
+                    }
+                }
+            }
+
+            foreach (var group in Elements.OfType<Group>())
+            {
+                SyncItems(group.Items);
+            }
         }
 
         public void ReplaceColor(string colorId, MarkColor color)

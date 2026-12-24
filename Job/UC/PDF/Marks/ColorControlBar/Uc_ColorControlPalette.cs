@@ -142,6 +142,7 @@ namespace JobSpace.UC.PDF.Marks.ColorControlBar
                 if (fig != null)
                 {
                     fig.Id = Guid.NewGuid().ToString();
+                    _palette.RemapMissingColors(fig);
                     _palette.Elements.Add(fig);
                     RefreshElementsList();
                     PaletteChanged?.Invoke(this, EventArgs.Empty);
@@ -189,6 +190,7 @@ namespace JobSpace.UC.PDF.Marks.ColorControlBar
                 {
                     fig.Name = form.Figure.Name;
                     fig.Primitives = form.Figure.Primitives;
+                    _palette.SyncFigureInGroups(fig);
                     RefreshElementsList();
                     PaletteChanged?.Invoke(this, EventArgs.Empty);
                 }

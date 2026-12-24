@@ -29,6 +29,9 @@ namespace UpdateHub
 
         [DataMember(Name = "PublishedAtUtc", Order = 8, EmitDefaultValue = false)]
         public string PublishedAtUtc { get; set; }
+
+        [DataMember(Name = "Channel", Order = 9, EmitDefaultValue = false)]
+        public string Channel { get; set; }
     }
 
     [DataContract]

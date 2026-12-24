@@ -133,16 +133,23 @@ public class Program
 
         app.MapGet(
             "/api/updates/manifest",
-            (HttpContext httpContext, IWebHostEnvironment environment, IConfiguration configuration, LicenseTokenService tokenService) =>
+            (string? channel, HttpContext httpContext, IWebHostEnvironment environment, IConfiguration configuration, LicenseTokenService tokenService) =>
             {
                 if (!TryAuthorizeUpdates(httpContext, tokenService))
                 {
                     return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
+                if (!TryNormalizeUpdateChannel(channel, out var normalizedChannel))
+                {
+                    return Results.BadRequest("Invalid update channel. Supported values: release, beta.");
+                }
+
                 var options = configuration.GetSection("Licensing").Get<LicenseOptions>() ?? new LicenseOptions();
                 var updateRoot = ResolvePath(environment.ContentRootPath, options.UpdateRootPath);
-                var manifestPath = Path.Combine(updateRoot, options.ManifestFileName);
+                var manifestPath = string.Equals(normalizedChannel, "beta", StringComparison.OrdinalIgnoreCase)
+                    ? Path.Combine(updateRoot, "beta", options.ManifestFileName)
+                    : Path.Combine(updateRoot, options.ManifestFileName);
                 return File.Exists(manifestPath)
                     ? Results.File(manifestPath, "application/json")
                     : Results.NotFound();
@@ -318,6 +325,24 @@ public class Program
 
         fullPath = candidate;
         return true;
+    }
+
+    private static bool TryNormalizeUpdateChannel(string? channel, out string normalizedChannel)
+    {
+        if (string.IsNullOrWhiteSpace(channel) || string.Equals(channel, "release", StringComparison.OrdinalIgnoreCase))
+        {
+            normalizedChannel = "release";
+            return true;
+        }
+
+        if (string.Equals(channel, "beta", StringComparison.OrdinalIgnoreCase))
+        {
+            normalizedChannel = "beta";
+            return true;
+        }
+
+        normalizedChannel = string.Empty;
+        return false;
     }
 
     private static bool IsUnsafePathSegment(string segment) =>

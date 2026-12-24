@@ -260,14 +260,31 @@ namespace JobSpace.Static.Pdf.Common
             }
         }
 
+        public static void CloseFillStroke(PDFlib p, ColorPalette palette, PrimitiveAbstract primitive)
+        {
+            bool fill = !string.IsNullOrEmpty(primitive.FillId) && palette.GetBaseColorById(primitive.FillId) != null;
+            bool stroke = !string.IsNullOrEmpty(primitive.StrokeId) && palette.GetBaseColorById(primitive.StrokeId) != null;
+
+            CloseFillStrokeInternal(p, fill, stroke);
+        }
+
         public static void CloseFillStroke(PDFlib p, PrimitiveAbstract primitive)
         {
-            bool fill = primitive.FillId != null;
-            bool stroke = primitive.StrokeId != null;
+            bool fill = !string.IsNullOrEmpty(primitive.FillId);
+            bool stroke = !string.IsNullOrEmpty(primitive.StrokeId);
 
+            CloseFillStrokeInternal(p, fill, stroke);
+        }
+
+        private static void CloseFillStrokeInternal(PDFlib p, bool fill, bool stroke)
+        {
             if (fill && stroke)
             {
                 p.fill_stroke();
+            }
+            else if (fill)
+            {
+                p.fill();
             }
             else if (stroke)
             {
@@ -275,9 +292,8 @@ namespace JobSpace.Static.Pdf.Common
             }
             else
             {
-                p.fill();
+                p.endpath();
             }
-
         }
 
         static void SetColor(PDFlib p, string fill_stroke, MarkColor color, double tint)

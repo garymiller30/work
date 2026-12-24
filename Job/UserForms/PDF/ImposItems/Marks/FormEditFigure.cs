@@ -291,8 +291,10 @@ namespace JobSpace.UserForms.PDF.ImposItems.Marks
             var prim = Figure.Primitives[idx];
             if (prim is PrimitiveAbstract pa)
             {
-                pa.FillId = (cbFill.SelectedItem as ColorOption)?.Id;
-                pa.StrokeId = (cbStroke.SelectedItem as ColorOption)?.Id;
+                var fillId = (cbFill.SelectedItem as ColorOption)?.Id;
+                var strokeId = (cbStroke.SelectedItem as ColorOption)?.Id;
+                pa.FillId = string.IsNullOrEmpty(fillId) ? null : fillId;
+                pa.StrokeId = string.IsNullOrEmpty(strokeId) ? null : strokeId;
                 pa.Tint = (double)nudTint.Value;
             }
 
@@ -473,6 +475,7 @@ namespace JobSpace.UserForms.PDF.ImposItems.Marks
                 {
                     Figure = loaded;
                     Figure.Id = Guid.NewGuid().ToString();
+                    _palette.RemapMissingColors(Figure);
                     tbName.Text = Figure.Name;
                     RefreshPrimitivesList();
                 }

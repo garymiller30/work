@@ -21,7 +21,7 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
             p.setlinewidth(StrokeLen);
             p.circle((Center.X + x) * PdfHelper.mn, (Center.Y + y) * PdfHelper.mn, Radius * PdfHelper.mn);
 
-            PdfHelper.CloseFillStroke(p, this);
+            PdfHelper.CloseFillStroke(p, palette, this);
 
             return x+w;
         }

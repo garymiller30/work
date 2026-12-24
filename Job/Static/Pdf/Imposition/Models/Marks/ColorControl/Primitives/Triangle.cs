@@ -42,9 +42,13 @@ namespace JobSpace.Static.Pdf.Imposition.Models.Marks.ColorControl.Primitives
             p.lineto((Point2.X + x) * PdfHelper.mn, (Point2.Y + y) * PdfHelper.mn);
             p.lineto((Point3.X + x) * PdfHelper.mn, (Point3.Y + y) * PdfHelper.mn);
 
-            PdfHelper.CloseFillStroke(p,this);
+            PdfHelper.CloseFillStroke(p, palette, this);
 
             return x+w;
+        }
+        public override string ToString()
+        {
+            return $"Triangle: {Point1}, {Point2}, {Point3}";
         }
     }
 }
