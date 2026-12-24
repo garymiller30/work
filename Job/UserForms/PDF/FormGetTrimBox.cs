@@ -194,7 +194,7 @@ namespace JobSpace.UserForms
                 loadedBmp = await Task.Run(() =>
                 {
                     if (token.IsCancellationRequested) return null;
-                    var img = FileBrowserSevices.File_GetPreview(fsi, pageIdx, 100);
+                    var img = FileBrowserSevices.File_GetPreview(fsi, Static.Pdf.Add.RenderBox.Mediabox, pageIdx, 100);
                     if (img is Bitmap bmp)
                         return bmp;
                     if (img != null)

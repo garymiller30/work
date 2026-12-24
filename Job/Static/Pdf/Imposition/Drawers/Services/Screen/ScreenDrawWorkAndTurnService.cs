@@ -79,7 +79,7 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.Services.Screen
                 using Font font = new Font(mark.FontName, (float)(previewPoints * ScreenDrawer.ZoomFactor));
                 var state = g.Save();
 
-                double backAngle = mark.GetBackAngle(sheet.SheetPlaceType);
+                double backAngle = mark.Angle;
 
                 (float transX, float transY, float gdiAngle) = backAngle switch
                 {

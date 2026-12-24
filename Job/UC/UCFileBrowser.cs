@@ -15,7 +15,6 @@ using JobSpace.UserForms;
 using JobSpace.UserForms.PDF;
 using Microsoft.VisualBasic.FileIO;
 using Microsoft.Win32;
-using MimeKit.Cryptography;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;

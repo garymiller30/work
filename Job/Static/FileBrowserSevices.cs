@@ -3,6 +3,7 @@ using ImageMagick;
 using Interfaces;
 using Interfaces.Profile;
 using JobSpace.Profiles;
+using JobSpace.Static.Pdf.Add;
 using JobSpace.Static.Pdf.Common;
 using JobSpace.Static.Pdf.Imposition;
 using JobSpace.UC;
@@ -568,7 +569,7 @@ namespace JobSpace.Static
         }
 
 
-        public static Image? File_GetPreview(IFileSystemInfoExt f, int pageIdx = 0, int dpi = 150, bool cacheOnly = false)
+        public static Image? File_GetPreview(IFileSystemInfoExt f,RenderBox renderbox, int pageIdx = 0, int dpi = 150, bool cacheOnly = false)
         {
             int finalDpi = dpi <= 0 ? 150 : dpi;
             string ext = f.FileInfo.Extension.ToLowerInvariant();
@@ -576,7 +577,7 @@ namespace JobSpace.Static
             // 1. Кеш для PDF/AI (якщо потрібно обмежити лише цими типами, або зробити загальним)
             if (IsPortableDocumentFormat(ext))
             {
-                return GetPreviewForVector(f, pageIdx, finalDpi, cacheOnly);
+                return GetPreviewForVector(f, pageIdx, finalDpi, renderbox, cacheOnly);
             }
 
             // 2. Прямі типи зображень
@@ -609,10 +610,10 @@ namespace JobSpace.Static
         private static bool IsComplexFormat(string ext) =>
             ((ReadOnlySpan<string>)[".psd", ".eps", ".heic", ".ps", ".svg"]).Contains(ext);
 
-        private static Image? GetPreviewForVector(IFileSystemInfoExt f, int pageIdx, int dpi, bool cacheOnly)
+        private static Image? GetPreviewForVector(IFileSystemInfoExt f, int pageIdx, int dpi, RenderBox renderBox,  bool cacheOnly)
         {
             FileInfo sourceFile = new FileInfo(f.FileInfo.FullName);
-            Image? cached = TryGetCachedPreview(sourceFile, pageIdx, dpi);
+            Image? cached = TryGetCachedPreview(sourceFile, renderBox, pageIdx, dpi);
             if (cached != null) return cached;
 
             if (cacheOnly) return null;
@@ -621,14 +622,14 @@ namespace JobSpace.Static
             {
                 try
                 {
-                    using var preview = PdfHelper.RenderByTrimBox(f.FileInfo.FullName, pageIdx, dpi);
+                    using var preview = PdfHelper.RenderPdfPage(f.FileInfo.FullName, pageIdx, renderBox, dpi);
                     if (preview == null)
                     {
                         Log.Warning(null, "File_GetPreview", $"Rendering returned null for {sourceFile.FullName}");
                         return null;
                     }
 
-                    var saved = TrySaveCachedPreview(sourceFile, pageIdx, dpi, preview);
+                    var saved = TrySaveCachedPreview(sourceFile, renderBox, pageIdx, dpi, preview);
                     if (saved != null)
                         return saved; // Тут логіка залежить від того як працює ваш TrySave
 
@@ -660,7 +661,7 @@ namespace JobSpace.Static
                 return null;
             }
         }
-        private static Image? TryGetCachedPreview(FileInfo sourceFile, int pageIdx, int dpi)
+        private static Image? TryGetCachedPreview(FileInfo sourceFile, RenderBox renderBox, int pageIdx, int dpi)
         {
             // 1. Guard Clauses - швидкі перевірки без блокувань
             if (sourceFile == null || !sourceFile.Exists || pageIdx < 0)
@@ -678,7 +679,8 @@ namespace JobSpace.Static
                     entry = index?.Files?.FirstOrDefault(x =>
                         string.Equals(x.FileName, sourceFile.Name, StringComparison.InvariantCultureIgnoreCase) &&
                         x.PageIndex == pageIdx &&
-                        x.Dpi == dpi);
+                        x.Dpi == dpi &&
+                        x.RenderBox == renderBox);
 
                     if (entry != null)
                     {
@@ -708,7 +710,7 @@ namespace JobSpace.Static
                 return null;
             }
         }
-        private static Image? TrySaveCachedPreview(FileInfo sourceFile, int pageIdx, int dpi, Bitmap preview)
+        private static Image? TrySaveCachedPreview(FileInfo sourceFile, RenderBox renderBox, int pageIdx, int dpi, Bitmap preview)
         {
             string? tempPreviewPath = null;
 
@@ -753,6 +755,7 @@ namespace JobSpace.Static
                     entry.LastWriteTimeUtcTicks = sourceFile.LastWriteTimeUtc.Ticks;
                     entry.PreviewFileName = previewFileName;
                     entry.PreviewCreatedUtcTicks = DateTime.UtcNow.Ticks;
+                    entry.RenderBox = renderBox;
 
                     SavePreviewCacheIndex(sourceFile.DirectoryName, index);
 
@@ -956,6 +959,7 @@ namespace JobSpace.Static
             public long Length { get; set; }
             public long LastWriteTimeUtcTicks { get; set; }
             public string PreviewFileName { get; set; }
+            public RenderBox RenderBox { get; set; }
             public long PreviewCreatedUtcTicks { get; set; }
         }
 

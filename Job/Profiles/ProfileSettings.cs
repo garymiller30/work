@@ -1,5 +1,6 @@
 ﻿using Interfaces;
 using JobSpace.Models;
+using JobSpace.UserForms.PDF;
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -27,7 +28,7 @@ namespace JobSpace.Profiles
         public decimal CountExplorers { get; set; } = 1;
         public bool HideCategory { get; set; }
         public bool CloseAfterPasteText { get; set; }
-
+        public PdfAssistantSettings AI { get; set; } = new PdfAssistantSettings();
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void NotifyChanged([CallerMemberName] string propertyName = null)
@@ -38,7 +39,9 @@ namespace JobSpace.Profiles
         public void Normalize()
         {
             if (JobListSettings == null) JobListSettings = new JobListSettings();
+            if (AI == null) AI = new PdfAssistantSettings();
         }
 
+        public IPdfAssistantSettings GetAISettings() => AI;
     }
 }

@@ -21,6 +21,14 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text
         {
             foreach (var mark in marksContainer.Text.Where(x => x.Parameters.IsFront && x.Enable == true && x.IsForeground == foreground))
             {
+                
+                if (mark.Color.IsOverprint)
+                {
+                    p.save();
+                    int gstate = p.create_gstate("overprintmode=1 overprintfill=true overprintstroke=true");
+                    p.set_gstate(gstate);
+                }
+
                 StringToken stringToken = new StringToken(mark, imposParameters.TextVariables);
 
                 int font = p.load_font(mark.FontName, "auto", "");
@@ -31,26 +39,17 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text
 
                 foreach (var token in stringToken.Tokens)
                 {
-                    p.save();
-                    if (mark.Color.IsOverprint)
-                    {
-                        int gstate = p.create_gstate("overprintmode=1 overprintfill=true overprintstroke=true");
-                        p.set_gstate(gstate);
-                    }
 
                     MarkColor color = token.Color;
 
-                    if (color.IsProofColor())
-                    {
-                        p.begin_layer(imposParameters.PdfDrawParameters.LayerProof);
-                    }
-                    else
-                    {
-                        p.begin_layer(imposParameters.PdfDrawParameters.LayerPrint);
-                    }
+                    p.begin_layer(color.IsProofColor() ? imposParameters.PdfDrawParameters.LayerProof :
+                                                          imposParameters.PdfDrawParameters.LayerPrint);
 
-                    string fillColor = color.IsSpot ? $"fillcolor={{spotname {{{color.Name}}} {color.Opasity / 100} {{cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}}}}}" :
-                                                      $"fillcolor={{cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}}}";
+                    string cmyk = $"cmyk {color.C / 100} {color.M / 100} {color.Y / 100} {color.K / 100}";
+                    string fillColor = color.IsSpot
+                        ? $"fillcolor={{spotname {{{color.Name}}} {color.Opasity / 100} {{{cmyk}}}}}"
+                        : $"fillcolor={{{cmyk}}}";
+                   
                     p.fit_textline(token.Text, x, y, $"{fillColor} orientate={Commons.Orientate[mark.Angle]}");
 
                     double string_w = p.stringwidth(token.Text, font, mark.FontSize);
@@ -70,9 +69,8 @@ namespace JobSpace.Static.Pdf.Imposition.Drawers.PDF.Marks.Text
                             y -= string_w;
                             break;
                     }
-                   
-                    p.restore();
                 }
+                if (mark.Color.IsOverprint) p.restore();
             }
 
             marksContainer.Containers.ForEach(x => DrawTextMarks.Front(p, x,foreground,imposParameters));

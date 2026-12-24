@@ -189,6 +189,15 @@
             groupBox2 = new System.Windows.Forms.GroupBox();
             button1 = new System.Windows.Forms.Button();
             textBox_addCategory = new System.Windows.Forms.TextBox();
+            tabPage4 = new System.Windows.Forms.TabPage();
+            txtAudioModel = new System.Windows.Forms.TextBox();
+            label4 = new System.Windows.Forms.Label();
+            txtModelName = new System.Windows.Forms.TextBox();
+            label5 = new System.Windows.Forms.Label();
+            txtApiKey = new System.Windows.Forms.TextBox();
+            label7 = new System.Windows.Forms.Label();
+            txtApiUrl = new System.Windows.Forms.TextBox();
+            label8 = new System.Windows.Forms.Label();
             imageList1 = new System.Windows.Forms.ImageList(components);
             contextMenuStrip_PlateOwners = new System.Windows.Forms.ContextMenuStrip(components);
             удалитьToolStripMenuItem4 = new System.Windows.Forms.ToolStripMenuItem();
@@ -202,6 +211,7 @@
             objectListViewProfiles = new BrightIdeasSoftware.ObjectListView();
             olvColumnName = new BrightIdeasSoftware.OLVColumn();
             statusChangeParamBindingSource = new System.Windows.Forms.BindingSource(components);
+            btn_check_ai_connect = new System.Windows.Forms.Button();
             groupBox1.SuspendLayout();
             contextMenuStrip_FolderNames.SuspendLayout();
             tabControlMain.SuspendLayout();
@@ -253,6 +263,7 @@
             tabPageCategory.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)objectListViewCategories).BeginInit();
             groupBox2.SuspendLayout();
+            tabPage4.SuspendLayout();
             contextMenuStrip_PlateOwners.SuspendLayout();
             contextMenuStrip_Mail.SuspendLayout();
             groupBox17.SuspendLayout();
@@ -282,7 +293,7 @@
             checkBoxStoreByYear.Location = new System.Drawing.Point(19, 61);
             checkBoxStoreByYear.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             checkBoxStoreByYear.Name = "checkBoxStoreByYear";
-            checkBoxStoreByYear.Size = new System.Drawing.Size(129, 19);
+            checkBoxStoreByYear.Size = new System.Drawing.Size(128, 19);
             checkBoxStoreByYear.TabIndex = 13;
             checkBoxStoreByYear.Text = "зберігати по роках";
             checkBoxStoreByYear.UseVisualStyleBackColor = true;
@@ -379,6 +390,7 @@
             tabControlMain.Controls.Add(tabPage7);
             tabControlMain.Controls.Add(tabPagePlugins);
             tabControlMain.Controls.Add(tabPageCategory);
+            tabControlMain.Controls.Add(tabPage4);
             tabControlMain.Enabled = false;
             tabControlMain.ImageList = imageList1;
             tabControlMain.Location = new System.Drawing.Point(251, 14);
@@ -570,7 +582,7 @@
             checkBoxHideCategory.Location = new System.Drawing.Point(7, 22);
             checkBoxHideCategory.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             checkBoxHideCategory.Name = "checkBoxHideCategory";
-            checkBoxHideCategory.Size = new System.Drawing.Size(134, 19);
+            checkBoxHideCategory.Size = new System.Drawing.Size(133, 19);
             checkBoxHideCategory.TabIndex = 15;
             checkBoxHideCategory.Text = "сховати \"Категорія\"";
             checkBoxHideCategory.UseVisualStyleBackColor = true;
@@ -613,7 +625,7 @@
             kryptonLabel1.Location = new System.Drawing.Point(18, 197);
             kryptonLabel1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             kryptonLabel1.Name = "kryptonLabel1";
-            kryptonLabel1.Size = new System.Drawing.Size(146, 23);
+            kryptonLabel1.Size = new System.Drawing.Size(125, 20);
             kryptonLabel1.TabIndex = 15;
             kryptonLabel1.Values.Text = "папка в  замовленні";
             // 
@@ -630,7 +642,7 @@
             kryptonCheckBox1.Location = new System.Drawing.Point(21, 157);
             kryptonCheckBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             kryptonCheckBox1.Name = "kryptonCheckBox1";
-            kryptonCheckBox1.Size = new System.Drawing.Size(280, 23);
+            kryptonCheckBox1.Size = new System.Drawing.Size(240, 20);
             kryptonCheckBox1.TabIndex = 13;
             kryptonCheckBox1.Values.Text = "зберігати файл у папці з замовленням";
             // 
@@ -1994,6 +2006,98 @@
             textBox_addCategory.Size = new System.Drawing.Size(303, 23);
             textBox_addCategory.TabIndex = 0;
             // 
+            // tabPage4
+            // 
+            tabPage4.Controls.Add(btn_check_ai_connect);
+            tabPage4.Controls.Add(txtAudioModel);
+            tabPage4.Controls.Add(label4);
+            tabPage4.Controls.Add(txtModelName);
+            tabPage4.Controls.Add(label5);
+            tabPage4.Controls.Add(txtApiKey);
+            tabPage4.Controls.Add(label7);
+            tabPage4.Controls.Add(txtApiUrl);
+            tabPage4.Controls.Add(label8);
+            tabPage4.Location = new System.Drawing.Point(4, 24);
+            tabPage4.Name = "tabPage4";
+            tabPage4.Padding = new System.Windows.Forms.Padding(3);
+            tabPage4.Size = new System.Drawing.Size(817, 427);
+            tabPage4.TabIndex = 9;
+            tabPage4.Text = "ШІ Асистент";
+            tabPage4.UseVisualStyleBackColor = true;
+            // 
+            // txtAudioModel
+            // 
+            txtAudioModel.Location = new System.Drawing.Point(125, 144);
+            txtAudioModel.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            txtAudioModel.Name = "txtAudioModel";
+            txtAudioModel.Size = new System.Drawing.Size(317, 23);
+            txtAudioModel.TabIndex = 17;
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Location = new System.Drawing.Point(125, 126);
+            label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label4.Name = "label4";
+            label4.Size = new System.Drawing.Size(187, 15);
+            label4.TabIndex = 16;
+            label4.Text = "модель для розпізнавання мови:";
+            // 
+            // txtModelName
+            // 
+            txtModelName.Location = new System.Drawing.Point(125, 81);
+            txtModelName.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            txtModelName.Name = "txtModelName";
+            txtModelName.Size = new System.Drawing.Size(317, 23);
+            txtModelName.TabIndex = 15;
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Location = new System.Drawing.Point(22, 84);
+            label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label5.Name = "label5";
+            label5.Size = new System.Drawing.Size(79, 15);
+            label5.TabIndex = 14;
+            label5.Text = "Model Name:";
+            // 
+            // txtApiKey
+            // 
+            txtApiKey.Location = new System.Drawing.Point(125, 51);
+            txtApiKey.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            txtApiKey.Name = "txtApiKey";
+            txtApiKey.Size = new System.Drawing.Size(317, 23);
+            txtApiKey.TabIndex = 13;
+            txtApiKey.UseSystemPasswordChar = true;
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Location = new System.Drawing.Point(22, 54);
+            label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label7.Name = "label7";
+            label7.Size = new System.Drawing.Size(50, 15);
+            label7.TabIndex = 12;
+            label7.Text = "API Key:";
+            // 
+            // txtApiUrl
+            // 
+            txtApiUrl.Location = new System.Drawing.Point(125, 21);
+            txtApiUrl.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            txtApiUrl.Name = "txtApiUrl";
+            txtApiUrl.Size = new System.Drawing.Size(317, 23);
+            txtApiUrl.TabIndex = 11;
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Location = new System.Drawing.Point(22, 24);
+            label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            label8.Name = "label8";
+            label8.Size = new System.Drawing.Size(52, 15);
+            label8.TabIndex = 10;
+            label8.Text = "API URL:";
+            // 
             // imageList1
             // 
             imageList1.ColorDepth = System.Windows.Forms.ColorDepth.Depth8Bit;
@@ -2138,6 +2242,16 @@
             olvColumnName.Text = "Ім'я профілю";
             olvColumnName.Width = 200;
             // 
+            // btn_check_ai_connect
+            // 
+            btn_check_ai_connect.Location = new System.Drawing.Point(125, 203);
+            btn_check_ai_connect.Name = "btn_check_ai_connect";
+            btn_check_ai_connect.Size = new System.Drawing.Size(164, 23);
+            btn_check_ai_connect.TabIndex = 18;
+            btn_check_ai_connect.Text = "перевірити з'єднання";
+            btn_check_ai_connect.UseVisualStyleBackColor = true;
+            btn_check_ai_connect.Click += btn_check_ai_connect_Click;
+            // 
             // FormSettings
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -2217,6 +2331,8 @@
             ((System.ComponentModel.ISupportInitialize)objectListViewCategories).EndInit();
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
+            tabPage4.ResumeLayout(false);
+            tabPage4.PerformLayout();
             contextMenuStrip_PlateOwners.ResumeLayout(false);
             contextMenuStrip_Mail.ResumeLayout(false);
             groupBox17.ResumeLayout(false);
@@ -2400,5 +2516,15 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button btn_joblist_select_font;
         private System.Windows.Forms.TextBox tb_joblist_font;
+        private System.Windows.Forms.TabPage tabPage4;
+        private System.Windows.Forms.TextBox txtAudioModel;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.TextBox txtModelName;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox txtApiKey;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.TextBox txtApiUrl;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Button btn_check_ai_connect;
     }
 }

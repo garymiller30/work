@@ -1,6 +1,7 @@
 ﻿using ActiveWorks.Forms;
 using ActiveWorks.Licensing;
 using ActiveWorks.PluginHub;
+using ActiveWorks.Properties;
 using BrightIdeasSoftware;
 using Interfaces;
 using Interfaces.Enums;
@@ -10,6 +11,7 @@ using JobSpace.Menus;
 using JobSpace.Profiles;
 using JobSpace.Statuses;
 using JobSpace.UserForms;
+using JobSpace.UserForms.PDF;
 using Krypton.Toolkit;
 using MailNotifier;
 using MailNotifier.Shablons;
@@ -18,6 +20,12 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace ActiveWorks
@@ -45,7 +53,7 @@ namespace ActiveWorks
             objectListViewProfiles.AddObjects(ProfilesController.GetProfiles());
 
             panelStatusParams.DataBindings.Add("Enabled", checkBoxStatusEnable, "Checked");
-            
+
             olvColumnUsedExplorer0.AspectGetter += r => ((MenuSendTo)r).UsedInExplorer[0];
 
             olvColumnUsedExplorerRight.AspectGetter += r => ((MenuSendTo)r).UsedInExplorer[1];
@@ -362,7 +370,7 @@ namespace ActiveWorks
             browser.FolderNamesForCreate.AddRange(listBoxFolderNames.Items.Cast<string>().ToArray());
 
             setup.CountExplorers = numericUpDownCountExplorers.Value;
-       
+
             setup.HideCategory = checkBoxHideCategory.Checked;
 
             setup.GetPdfConverterSettings().MoveOriginalsToTrash = checkBoxMoveOriginalFileToTrash.Checked;
@@ -380,6 +388,13 @@ namespace ActiveWorks
             _currentProfile.Ftp?.FtpScriptController.SetList(objectListViewFtpScripts.Objects?.Cast<IFtpScript>() ??
                                                             new List<IFtpScript>());
             ReloadCategories();
+
+            // ШІ Асистент
+            var setupAI = setup.GetAISettings();
+            setupAI.ApiUrl = txtApiUrl.Text;
+            setupAI.ApiKey = txtApiKey.Text;
+            setupAI.ModelName = txtModelName.Text;
+            setupAI.AudioModel = txtAudioModel.Text;
         }
 
         private void BindProfile()
@@ -464,6 +479,14 @@ namespace ActiveWorks
             LoadPluginsInfo();
             LoadFtpScripts();
             ReloadCategories();
+
+            // ШІ Асистент
+            var setupAI = setup.GetAISettings();
+            txtApiUrl.Text = setupAI.ApiUrl;
+            txtApiKey.Text = setupAI.ApiKey;
+            txtModelName.Text = setupAI.ModelName;
+            txtAudioModel.Text = setupAI.AudioModel;
+
         }
 
         private void LoadFtpScripts()
@@ -1094,6 +1117,104 @@ namespace ActiveWorks
                     _currentProfile.Settings.GetJobListSettings().UserFont = fontDialog.Font;
                     tb_joblist_font.Text = $"{fontDialog.Font.Name}, {fontDialog.Font.Size}pt, {fontDialog.Font.Style}";
                 }
+            }
+        }
+
+        private async void btn_check_ai_connect_Click(object sender, EventArgs e)
+        {
+            // 1. Блокуємо кнопку на час перевірки, щоб уникнути подвійних кліків
+            btn_check_ai_connect.Enabled = false;
+            var originalText = btn_check_ai_connect.Text;
+            btn_check_ai_connect.Text = "Перевірка...";
+
+            try
+            {
+                // 2. Беремо актуальні дані прямо з полів форми (ще ДО збереження у файл!)
+                var tempSettings = new PdfAssistantSettings
+                {
+                    ApiUrl = txtApiUrl.Text.Trim(),
+                    ApiKey = txtApiKey.Text.Trim(),
+                    ModelName = txtModelName.Text.Trim()
+                };
+
+                // 3. Виконуємо перевірку асинхронно
+                var result = await TestConnectionAsync(tempSettings);
+
+                // 4. Показуємо результат
+                if (result.IsSuccess)
+                {
+                    MessageBox.Show(result.Message, "Успіх", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show(result.Message, "Помилка з'єднання", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+            finally
+            {
+                // 5. Завжди повертаємо кнопку у робочий стан
+                btn_check_ai_connect.Text = originalText;
+                btn_check_ai_connect.Enabled = true;
+            }
+        }
+        public record ConnectionTestResult(bool IsSuccess, string Message);
+        private async Task<ConnectionTestResult> TestConnectionAsync(PdfAssistantSettings settings, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(settings.ApiUrl) || !Uri.TryCreate(settings.ApiUrl, UriKind.Absolute, out var uri))
+                return new ConnectionTestResult(false, "Некоректний ApiUrl.");
+
+            if (string.IsNullOrWhiteSpace(settings.ModelName))
+                return new ConnectionTestResult(false, "Не вказано ModelName.");
+
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            using var request = new HttpRequestMessage(HttpMethod.Post, uri);
+
+            if (!string.IsNullOrWhiteSpace(settings.ApiKey))
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+            }
+
+            // Мінімальний запит, щоб не витрачати багато токенів
+            var payload = new
+            {
+                model = settings.ModelName,
+                messages = new[]
+                {
+            new { role = "user", content = "Say OK" }
+        },
+                max_tokens = 5
+            };
+
+            var json = JsonSerializer.Serialize(payload);
+            request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            try
+            {
+                using var response = await httpClient.SendAsync(request, ct);
+                var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return new ConnectionTestResult(true, "З'єднання успішне! Модель відповідає.");
+                }
+
+                return response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.Unauthorized =>
+                        new ConnectionTestResult(false, "Помилка 401: Неправильний API-ключ."),
+                    System.Net.HttpStatusCode.NotFound =>
+                        new ConnectionTestResult(false, $"Помилка 404: Неправильний ApiUrl або модель '{settings.ModelName}' не знайдена."),
+                    _ =>
+                        new ConnectionTestResult(false, $"Помилка {(int)response.StatusCode}: {responseBody}")
+                };
+            }
+            catch (HttpRequestException ex)
+            {
+                return new ConnectionTestResult(false, $"Сервер недоступний (перевірте, чи запущена локальна модель або інтернет): {ex.Message}");
+            }
+            catch (TaskCanceledException)
+            {
+                return new ConnectionTestResult(false, "Таймаут очікування відповіді від моделі (15 сек).");
             }
         }
     }

@@ -7,9 +7,11 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using BackgroundTaskServiceLib;
+using Interfaces;
 using Interfaces.FileBrowser;
 using Interfaces.Licensing;
 using Interfaces.Plugins;
+using JobSpace.Profiles;
 
 namespace JobSpace.UserForms.PDF
 {
@@ -20,7 +22,7 @@ namespace JobSpace.UserForms.PDF
         private readonly List<ToolInfo> _availableTools;
         private readonly PdfAssistantService _assistantService;
         private readonly AudioRecorder _recorder = new AudioRecorder();
-        private PdfAssistantSettings _settings;
+        private IPdfAssistantSettings _settings;
         private ToolInfo? _suggestedTool;
 
         // In-memory chat messages for re-render
@@ -128,7 +130,7 @@ function hideThinking() {
             _context = context;
             _availableTools = availableTools;
             _assistantService = new PdfAssistantService();
-            _settings = _context.UserProfile.LoadSettings<PdfAssistantSettings>() ?? new PdfAssistantSettings();
+            _settings = _context.UserProfile.Settings.GetAISettings();
 
             panelSuggestedTool.Visible = false;
             lblSelectedFiles.Text = $"🗂  Вибрано файлів: {_context.ProcessingFiles.Count}";
@@ -285,17 +287,6 @@ function hideThinking() {
                 tool.Execute(_context);
 
             Close();
-        }
-
-        // ─── Settings ───────────────────────────────────────────────────────────
-        private void btnSettings_Click(object sender, EventArgs e)
-        {
-            using var dlg = new FormPdfAssistantSettings(_settings);
-            if (dlg.ShowDialog(this) == DialogResult.OK)
-            {
-                _settings = dlg.Settings;
-                _context.UserProfile.SaveSettings(_settings);
-            }
         }
 
         // ─── WebView2 JS helpers ────────────────────────────────────────────────
