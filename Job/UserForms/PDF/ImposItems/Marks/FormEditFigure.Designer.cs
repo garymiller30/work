@@ -19,245 +19,580 @@ namespace JobSpace.UserForms.PDF.ImposItems.Marks
 
         private void InitializeComponent()
         {
-            this.splitMain = new SplitContainer();
-            this.pnlCanvasHost = new Panel();
-            this.pnlCanvas = new DoubleBufferedPanel();
-            this.pnlTopName = new Panel();
-            this.lblName = new Label();
-            this.tbName = new TextBox();
-            this.btnPresets = new Button();
-            this.cmsPresets = new ContextMenuStrip();
-            this.miPresetReg = new ToolStripMenuItem("Хрест суміщення (Registration)");
-            this.miPresetRosette = new ToolStripMenuItem("Розетка (16 секторів)");
-            this.miPresetGray = new ToolStripMenuItem("Сірий баланс (2 трикутники)");
-            this.pnlRightTop = new Panel();
-            this.lbPrimitives = new ListBox();
-            this.pnlPrimButtons = new FlowLayoutPanel();
-            this.btnAddLine = new Button();
-            this.btnAddCircle = new Button();
-            this.btnAddRect = new Button();
-            this.btnAddTriangle = new Button();
-            this.btnRemovePrim = new Button();
-            this.btnPrimUp = new Button();
-            this.btnPrimDown = new Button();
-            this.gbProps = new GroupBox();
-            this.tlpProps = new TableLayoutPanel();
-            this.lblFill = new Label();
-            this.cbFill = new ComboBox();
-            this.lblStroke = new Label();
-            this.cbStroke = new ComboBox();
-            this.lblTint = new Label();
-            this.nudTint = new NumericUpDown();
-            this.lblStrokeW = new Label();
-            this.nudStrokeW = new NumericUpDown();
-            this.lblX1 = new Label();
-            this.nudX1 = new NumericUpDown();
-            this.lblY1 = new Label();
-            this.nudY1 = new NumericUpDown();
-            this.lblX2 = new Label();
-            this.nudX2 = new NumericUpDown();
-            this.lblY2 = new Label();
-            this.nudY2 = new NumericUpDown();
-            this.lblX3 = new Label();
-            this.nudX3 = new NumericUpDown();
-            this.lblY3 = new Label();
-            this.nudY3 = new NumericUpDown();
-            this.pnlBottom = new Panel();
-            this.btnLoadTemplate = new Button();
-            this.btnSaveTemplate = new Button();
-            this.btnOk = new Button();
-            this.btnCancel = new Button();
-
-            ((System.ComponentModel.ISupportInitialize)(this.splitMain)).BeginInit();
-            this.splitMain.Panel1.SuspendLayout();
-            this.splitMain.Panel2.SuspendLayout();
-            this.splitMain.SuspendLayout();
-            this.pnlCanvasHost.SuspendLayout();
-            this.pnlTopName.SuspendLayout();
-            this.pnlRightTop.SuspendLayout();
-            this.pnlPrimButtons.SuspendLayout();
-            this.gbProps.SuspendLayout();
-            this.tlpProps.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudTint)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudStrokeW)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX2)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY2)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY3)).BeginInit();
-            this.pnlBottom.SuspendLayout();
-            this.SuspendLayout();
-
-            // cmsPresets
-            this.cmsPresets.Items.AddRange(new ToolStripItem[] { this.miPresetReg, this.miPresetRosette, this.miPresetGray });
-
-            // pnlTopName
-            this.pnlTopName.Dock = DockStyle.Top;
-            this.pnlTopName.Height = 36;
-            this.pnlTopName.Padding = new Padding(8, 6, 8, 4);
-            this.lblName.Text = "Назва:";
-            this.lblName.AutoSize = true;
-            this.lblName.Location = new Point(8, 10);
-            this.tbName.Location = new Point(60, 7);
-            this.tbName.Width = 200;
-            this.btnPresets.Text = "Шаблонні фігури ▾";
-            this.btnPresets.Location = new Point(270, 6);
-            this.btnPresets.Size = new Size(140, 24);
-            this.pnlTopName.Controls.AddRange(new Control[] { this.lblName, this.tbName, this.btnPresets });
-
-            // pnlCanvasHost & pnlCanvas
-            this.pnlCanvasHost.Dock = DockStyle.Fill;
-            this.pnlCanvasHost.Padding = new Padding(12);
-            this.pnlCanvas.Dock = DockStyle.Fill;
-            this.pnlCanvas.BackColor = Color.WhiteSmoke;
-            this.pnlCanvas.BorderStyle = BorderStyle.FixedSingle;
-            this.pnlCanvasHost.Controls.Add(this.pnlCanvas);
-
+            components = new System.ComponentModel.Container();
+            splitMain = new SplitContainer();
+            pnlCanvasHost = new Panel();
+            pnlCanvas = new DoubleBufferedPanel();
+            pnlTopName = new Panel();
+            lblName = new Label();
+            tbName = new TextBox();
+            btnPresets = new Button();
+            gbProps = new GroupBox();
+            tlpProps = new TableLayoutPanel();
+            nudY3 = new NumericUpDown();
+            lblFill = new Label();
+            cbFill = new ComboBox();
+            lblStroke = new Label();
+            cbStroke = new ComboBox();
+            lblTint = new Label();
+            nudTint = new NumericUpDown();
+            lblStrokeW = new Label();
+            nudStrokeW = new NumericUpDown();
+            lblX1 = new Label();
+            nudX1 = new NumericUpDown();
+            lblY1 = new Label();
+            nudY1 = new NumericUpDown();
+            lblX2 = new Label();
+            nudX2 = new NumericUpDown();
+            lblY2 = new Label();
+            nudY2 = new NumericUpDown();
+            lblX3 = new Label();
+            nudX3 = new NumericUpDown();
+            lblY3 = new Label();
+            pnlRightTop = new Panel();
+            lbPrimitives = new ListBox();
+            pnlPrimButtons = new FlowLayoutPanel();
+            btnAddLine = new Button();
+            btnAddCircle = new Button();
+            btnAddRect = new Button();
+            btnAddTriangle = new Button();
+            btnRemovePrim = new Button();
+            btnPrimUp = new Button();
+            btnPrimDown = new Button();
+            cmsPresets = new ContextMenuStrip(components);
+            miPresetReg = new ToolStripMenuItem();
+            miPresetRosette = new ToolStripMenuItem();
+            miPresetGray = new ToolStripMenuItem();
+            pnlBottom = new Panel();
+            btnLoadTemplate = new Button();
+            btnSaveTemplate = new Button();
+            btnOk = new Button();
+            btnCancel = new Button();
+            ((System.ComponentModel.ISupportInitialize)splitMain).BeginInit();
+            splitMain.Panel1.SuspendLayout();
+            splitMain.Panel2.SuspendLayout();
+            splitMain.SuspendLayout();
+            pnlCanvasHost.SuspendLayout();
+            pnlTopName.SuspendLayout();
+            gbProps.SuspendLayout();
+            tlpProps.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)nudY3).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudTint).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudStrokeW).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudX1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudY1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudX2).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudY2).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudX3).BeginInit();
+            pnlRightTop.SuspendLayout();
+            pnlPrimButtons.SuspendLayout();
+            cmsPresets.SuspendLayout();
+            pnlBottom.SuspendLayout();
+            SuspendLayout();
+            // 
             // splitMain
-            this.splitMain.Dock = DockStyle.Fill;
-            this.splitMain.SplitterDistance = 360;
-            this.splitMain.Panel1.Controls.Add(this.pnlCanvasHost);
-            this.splitMain.Panel1.Controls.Add(this.pnlTopName);
-
-            // Right side: Primitives list + buttons
-            this.pnlPrimButtons.Dock = DockStyle.Top;
-            this.pnlPrimButtons.Height = 62;
-            this.pnlPrimButtons.Padding = new Padding(4);
-            this.btnAddLine.Text = "+ Лінія";
-            this.btnAddLine.Size = new Size(70, 24);
-            this.btnAddCircle.Text = "+ Коло";
-            this.btnAddCircle.Size = new Size(70, 24);
-            this.btnAddRect.Text = "+ Прямок.";
-            this.btnAddRect.Size = new Size(76, 24);
-            this.btnAddTriangle.Text = "+ Трикут.";
-            this.btnAddTriangle.Size = new Size(76, 24);
-            this.btnRemovePrim.Text = "Видалити";
-            this.btnRemovePrim.Size = new Size(76, 24);
-            this.btnPrimUp.Text = "▲";
-            this.btnPrimUp.Size = new Size(34, 24);
-            this.btnPrimDown.Text = "▼";
-            this.btnPrimDown.Size = new Size(34, 24);
-            this.pnlPrimButtons.Controls.AddRange(new Control[]
-            {
-                this.btnAddLine, this.btnAddCircle, this.btnAddRect, this.btnAddTriangle,
-                this.btnRemovePrim, this.btnPrimUp, this.btnPrimDown
-            });
-
-            this.lbPrimitives.Dock = DockStyle.Fill;
-            this.pnlRightTop.Dock = DockStyle.Top;
-            this.pnlRightTop.Height = 180;
-            this.pnlRightTop.Controls.Add(this.lbPrimitives);
-            this.pnlRightTop.Controls.Add(this.pnlPrimButtons);
-
+            // 
+            splitMain.Dock = DockStyle.Fill;
+            splitMain.Location = new Point(0, 0);
+            splitMain.Name = "splitMain";
+            // 
+            // splitMain.Panel1
+            // 
+            splitMain.Panel1.Controls.Add(pnlCanvasHost);
+            splitMain.Panel1.Controls.Add(pnlTopName);
+            // 
+            // splitMain.Panel2
+            // 
+            splitMain.Panel2.Controls.Add(gbProps);
+            splitMain.Panel2.Controls.Add(pnlRightTop);
+            splitMain.Size = new Size(1207, 529);
+            splitMain.SplitterDistance = 569;
+            splitMain.TabIndex = 1;
+            // 
+            // pnlCanvasHost
+            // 
+            pnlCanvasHost.Controls.Add(pnlCanvas);
+            pnlCanvasHost.Dock = DockStyle.Fill;
+            pnlCanvasHost.Location = new Point(0, 36);
+            pnlCanvasHost.Name = "pnlCanvasHost";
+            pnlCanvasHost.Padding = new Padding(12);
+            pnlCanvasHost.Size = new Size(569, 493);
+            pnlCanvasHost.TabIndex = 0;
+            // 
+            // pnlCanvas
+            // 
+            pnlCanvas.BackColor = Color.WhiteSmoke;
+            pnlCanvas.BorderStyle = BorderStyle.FixedSingle;
+            pnlCanvas.Dock = DockStyle.Fill;
+            pnlCanvas.Location = new Point(12, 12);
+            pnlCanvas.Name = "pnlCanvas";
+            pnlCanvas.Size = new Size(545, 469);
+            pnlCanvas.TabIndex = 0;
+            // 
+            // pnlTopName
+            // 
+            pnlTopName.Controls.Add(lblName);
+            pnlTopName.Controls.Add(tbName);
+            pnlTopName.Controls.Add(btnPresets);
+            pnlTopName.Dock = DockStyle.Top;
+            pnlTopName.Location = new Point(0, 0);
+            pnlTopName.Name = "pnlTopName";
+            pnlTopName.Padding = new Padding(8, 6, 8, 4);
+            pnlTopName.Size = new Size(569, 36);
+            pnlTopName.TabIndex = 1;
+            // 
+            // lblName
+            // 
+            lblName.AutoSize = true;
+            lblName.Location = new Point(8, 10);
+            lblName.Name = "lblName";
+            lblName.Size = new Size(42, 15);
+            lblName.TabIndex = 0;
+            lblName.Text = "Назва:";
+            // 
+            // tbName
+            // 
+            tbName.Location = new Point(60, 7);
+            tbName.Name = "tbName";
+            tbName.Size = new Size(200, 23);
+            tbName.TabIndex = 1;
+            // 
+            // btnPresets
+            // 
+            btnPresets.Location = new Point(270, 6);
+            btnPresets.Name = "btnPresets";
+            btnPresets.Size = new Size(140, 24);
+            btnPresets.TabIndex = 2;
+            btnPresets.Text = "Шаблонні фігури ▾";
+            // 
             // gbProps
-            this.gbProps.Dock = DockStyle.Fill;
-            this.gbProps.Text = "Властивості примітиву (мм)";
-            this.tlpProps.Dock = DockStyle.Fill;
-            this.tlpProps.ColumnCount = 4;
-            this.tlpProps.Padding = new Padding(6);
-            this.tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            this.tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            this.tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            this.tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-
-            this.lblFill.Text = "Заливка:"; this.lblFill.Anchor = AnchorStyles.Left; this.lblFill.AutoSize = true;
-            this.cbFill.Dock = DockStyle.Fill; this.cbFill.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.lblStroke.Text = "Контур:"; this.lblStroke.Anchor = AnchorStyles.Left; this.lblStroke.AutoSize = true;
-            this.cbStroke.Dock = DockStyle.Fill; this.cbStroke.DropDownStyle = ComboBoxStyle.DropDownList;
-
-            this.lblTint.Text = "Tint %:"; this.lblTint.Anchor = AnchorStyles.Left; this.lblTint.AutoSize = true;
-            this.nudTint.Dock = DockStyle.Fill; this.nudTint.Maximum = 100; this.nudTint.DecimalPlaces = 0; this.nudTint.Value = 100;
-            this.lblStrokeW.Text = "Товщ.:"; this.lblStrokeW.Anchor = AnchorStyles.Left; this.lblStrokeW.AutoSize = true;
-            this.nudStrokeW.Dock = DockStyle.Fill; this.nudStrokeW.DecimalPlaces = 2; this.nudStrokeW.Increment = 0.1M; this.nudStrokeW.Maximum = 10;
-
-            ConfigureCoordNud(this.nudX1); ConfigureCoordNud(this.nudY1);
-            ConfigureCoordNud(this.nudX2); ConfigureCoordNud(this.nudY2);
-            ConfigureCoordNud(this.nudX3); ConfigureCoordNud(this.nudY3);
-
-            this.lblX1.Text = "X1:"; this.lblX1.Anchor = AnchorStyles.Left; this.lblX1.AutoSize = true;
-            this.lblY1.Text = "Y1:"; this.lblY1.Anchor = AnchorStyles.Left; this.lblY1.AutoSize = true;
-            this.lblX2.Text = "X2:"; this.lblX2.Anchor = AnchorStyles.Left; this.lblX2.AutoSize = true;
-            this.lblY2.Text = "Y2:"; this.lblY2.Anchor = AnchorStyles.Left; this.lblY2.AutoSize = true;
-            this.lblX3.Text = "X3:"; this.lblX3.Anchor = AnchorStyles.Left; this.lblX3.AutoSize = true;
-            this.lblY3.Text = "Y3:"; this.lblY3.Anchor = AnchorStyles.Left; this.lblY3.AutoSize = true;
-
-            this.tlpProps.Controls.Add(this.lblFill, 0, 0); this.tlpProps.Controls.Add(this.cbFill, 1, 0);
-            this.tlpProps.Controls.Add(this.lblStroke, 2, 0); this.tlpProps.Controls.Add(this.cbStroke, 3, 0);
-            this.tlpProps.Controls.Add(this.lblTint, 0, 1); this.tlpProps.Controls.Add(this.nudTint, 1, 1);
-            this.tlpProps.Controls.Add(this.lblStrokeW, 2, 1); this.tlpProps.Controls.Add(this.nudStrokeW, 3, 1);
-            this.tlpProps.Controls.Add(this.lblX1, 0, 2); this.tlpProps.Controls.Add(this.nudX1, 1, 2);
-            this.tlpProps.Controls.Add(this.lblY1, 2, 2); this.tlpProps.Controls.Add(this.nudY1, 3, 2);
-            this.tlpProps.Controls.Add(this.lblX2, 0, 3); this.tlpProps.Controls.Add(this.nudX2, 1, 3);
-            this.tlpProps.Controls.Add(this.lblY2, 2, 3); this.tlpProps.Controls.Add(this.nudY2, 3, 3);
-            this.tlpProps.Controls.Add(this.lblX3, 0, 4); this.tlpProps.Controls.Add(this.nudX3, 1, 4);
-            this.tlpProps.Controls.Add(this.lblY3, 2, 4); this.tlpProps.Controls.Add(this.nudY3, 3, 4);
-
-            this.gbProps.Controls.Add(this.tlpProps);
-
-            this.splitMain.Panel2.Controls.Add(this.gbProps);
-            this.splitMain.Panel2.Controls.Add(this.pnlRightTop);
-
+            // 
+            gbProps.Controls.Add(tlpProps);
+            gbProps.Dock = DockStyle.Fill;
+            gbProps.Location = new Point(0, 180);
+            gbProps.Name = "gbProps";
+            gbProps.Size = new Size(634, 349);
+            gbProps.TabIndex = 0;
+            gbProps.TabStop = false;
+            gbProps.Text = "Властивості примітиву (мм)";
+            // 
+            // tlpProps
+            // 
+            tlpProps.ColumnCount = 4;
+            tlpProps.ColumnStyles.Add(new ColumnStyle());
+            tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpProps.ColumnStyles.Add(new ColumnStyle());
+            tlpProps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpProps.Controls.Add(nudY3, 3, 4);
+            tlpProps.Controls.Add(lblFill, 0, 0);
+            tlpProps.Controls.Add(cbFill, 1, 0);
+            tlpProps.Controls.Add(lblStroke, 2, 0);
+            tlpProps.Controls.Add(cbStroke, 3, 0);
+            tlpProps.Controls.Add(lblTint, 0, 1);
+            tlpProps.Controls.Add(nudTint, 1, 1);
+            tlpProps.Controls.Add(lblStrokeW, 2, 1);
+            tlpProps.Controls.Add(nudStrokeW, 3, 1);
+            tlpProps.Controls.Add(lblX1, 0, 2);
+            tlpProps.Controls.Add(nudX1, 1, 2);
+            tlpProps.Controls.Add(lblY1, 2, 2);
+            tlpProps.Controls.Add(nudY1, 3, 2);
+            tlpProps.Controls.Add(lblX2, 0, 3);
+            tlpProps.Controls.Add(nudX2, 1, 3);
+            tlpProps.Controls.Add(lblY2, 2, 3);
+            tlpProps.Controls.Add(nudY2, 3, 3);
+            tlpProps.Controls.Add(lblX3, 0, 4);
+            tlpProps.Controls.Add(nudX3, 1, 4);
+            tlpProps.Controls.Add(lblY3, 2, 4);
+            tlpProps.Dock = DockStyle.Fill;
+            tlpProps.Location = new Point(3, 19);
+            tlpProps.Name = "tlpProps";
+            tlpProps.Padding = new Padding(6);
+            tlpProps.RowCount = 6;
+            tlpProps.RowStyles.Add(new RowStyle());
+            tlpProps.RowStyles.Add(new RowStyle());
+            tlpProps.RowStyles.Add(new RowStyle());
+            tlpProps.RowStyles.Add(new RowStyle());
+            tlpProps.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            tlpProps.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            tlpProps.Size = new Size(628, 327);
+            tlpProps.TabIndex = 0;
+            // 
+            // nudY3
+            // 
+            nudY3.Location = new Point(375, 125);
+            nudY3.Name = "nudY3";
+            nudY3.Size = new Size(120, 23);
+            nudY3.TabIndex = 20;
+            // 
+            // lblFill
+            // 
+            lblFill.Anchor = AnchorStyles.Left;
+            lblFill.AutoSize = true;
+            lblFill.Location = new Point(9, 13);
+            lblFill.Name = "lblFill";
+            lblFill.Size = new Size(55, 15);
+            lblFill.TabIndex = 0;
+            lblFill.Text = "Заливка:";
+            // 
+            // cbFill
+            // 
+            cbFill.Dock = DockStyle.Fill;
+            cbFill.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbFill.Location = new Point(70, 9);
+            cbFill.Name = "cbFill";
+            cbFill.Size = new Size(244, 23);
+            cbFill.TabIndex = 1;
+            // 
+            // lblStroke
+            // 
+            lblStroke.Anchor = AnchorStyles.Left;
+            lblStroke.AutoSize = true;
+            lblStroke.Location = new Point(320, 13);
+            lblStroke.Name = "lblStroke";
+            lblStroke.Size = new Size(49, 15);
+            lblStroke.TabIndex = 2;
+            lblStroke.Text = "Контур:";
+            // 
+            // cbStroke
+            // 
+            cbStroke.Dock = DockStyle.Fill;
+            cbStroke.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbStroke.Location = new Point(375, 9);
+            cbStroke.Name = "cbStroke";
+            cbStroke.Size = new Size(244, 23);
+            cbStroke.TabIndex = 3;
+            // 
+            // lblTint
+            // 
+            lblTint.Anchor = AnchorStyles.Left;
+            lblTint.AutoSize = true;
+            lblTint.Location = new Point(9, 42);
+            lblTint.Name = "lblTint";
+            lblTint.Size = new Size(44, 15);
+            lblTint.TabIndex = 4;
+            lblTint.Text = "Tint %:";
+            // 
+            // nudTint
+            // 
+            nudTint.Dock = DockStyle.Fill;
+            nudTint.Location = new Point(70, 38);
+            nudTint.Name = "nudTint";
+            nudTint.Size = new Size(244, 23);
+            nudTint.TabIndex = 5;
+            nudTint.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            // 
+            // lblStrokeW
+            // 
+            lblStrokeW.Anchor = AnchorStyles.Left;
+            lblStrokeW.AutoSize = true;
+            lblStrokeW.Location = new Point(320, 42);
+            lblStrokeW.Name = "lblStrokeW";
+            lblStrokeW.Size = new Size(44, 15);
+            lblStrokeW.TabIndex = 6;
+            lblStrokeW.Text = "Товщ.:";
+            // 
+            // nudStrokeW
+            // 
+            nudStrokeW.DecimalPlaces = 2;
+            nudStrokeW.Dock = DockStyle.Fill;
+            nudStrokeW.Increment = new decimal(new int[] { 1, 0, 0, 65536 });
+            nudStrokeW.Location = new Point(375, 38);
+            nudStrokeW.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
+            nudStrokeW.Name = "nudStrokeW";
+            nudStrokeW.Size = new Size(244, 23);
+            nudStrokeW.TabIndex = 7;
+            // 
+            // lblX1
+            // 
+            lblX1.Anchor = AnchorStyles.Left;
+            lblX1.AutoSize = true;
+            lblX1.Location = new Point(9, 71);
+            lblX1.Name = "lblX1";
+            lblX1.Size = new Size(23, 15);
+            lblX1.TabIndex = 8;
+            lblX1.Text = "X1:";
+            // 
+            // nudX1
+            // 
+            nudX1.Location = new Point(70, 67);
+            nudX1.Name = "nudX1";
+            nudX1.Size = new Size(120, 23);
+            nudX1.TabIndex = 9;
+            // 
+            // lblY1
+            // 
+            lblY1.Anchor = AnchorStyles.Left;
+            lblY1.AutoSize = true;
+            lblY1.Location = new Point(320, 71);
+            lblY1.Name = "lblY1";
+            lblY1.Size = new Size(23, 15);
+            lblY1.TabIndex = 10;
+            lblY1.Text = "Y1:";
+            // 
+            // nudY1
+            // 
+            nudY1.Location = new Point(375, 67);
+            nudY1.Name = "nudY1";
+            nudY1.Size = new Size(120, 23);
+            nudY1.TabIndex = 11;
+            // 
+            // lblX2
+            // 
+            lblX2.Anchor = AnchorStyles.Left;
+            lblX2.AutoSize = true;
+            lblX2.Location = new Point(9, 100);
+            lblX2.Name = "lblX2";
+            lblX2.Size = new Size(23, 15);
+            lblX2.TabIndex = 12;
+            lblX2.Text = "X2:";
+            // 
+            // nudX2
+            // 
+            nudX2.Location = new Point(70, 96);
+            nudX2.Name = "nudX2";
+            nudX2.Size = new Size(120, 23);
+            nudX2.TabIndex = 13;
+            // 
+            // lblY2
+            // 
+            lblY2.Anchor = AnchorStyles.Left;
+            lblY2.AutoSize = true;
+            lblY2.Location = new Point(320, 100);
+            lblY2.Name = "lblY2";
+            lblY2.Size = new Size(23, 15);
+            lblY2.TabIndex = 14;
+            lblY2.Text = "Y2:";
+            // 
+            // nudY2
+            // 
+            nudY2.Location = new Point(375, 96);
+            nudY2.Name = "nudY2";
+            nudY2.Size = new Size(120, 23);
+            nudY2.TabIndex = 15;
+            // 
+            // lblX3
+            // 
+            lblX3.Anchor = AnchorStyles.Left;
+            lblX3.AutoSize = true;
+            lblX3.Location = new Point(9, 124);
+            lblX3.Name = "lblX3";
+            lblX3.Size = new Size(23, 15);
+            lblX3.TabIndex = 16;
+            lblX3.Text = "X3:";
+            // 
+            // nudX3
+            // 
+            nudX3.Location = new Point(70, 125);
+            nudX3.Name = "nudX3";
+            nudX3.Size = new Size(120, 23);
+            nudX3.TabIndex = 17;
+            // 
+            // lblY3
+            // 
+            lblY3.Anchor = AnchorStyles.Left;
+            lblY3.AutoSize = true;
+            lblY3.Location = new Point(320, 124);
+            lblY3.Name = "lblY3";
+            lblY3.Size = new Size(23, 15);
+            lblY3.TabIndex = 18;
+            lblY3.Text = "Y3:";
+            // 
+            // pnlRightTop
+            // 
+            pnlRightTop.Controls.Add(lbPrimitives);
+            pnlRightTop.Controls.Add(pnlPrimButtons);
+            pnlRightTop.Dock = DockStyle.Top;
+            pnlRightTop.Location = new Point(0, 0);
+            pnlRightTop.Name = "pnlRightTop";
+            pnlRightTop.Size = new Size(634, 180);
+            pnlRightTop.TabIndex = 1;
+            // 
+            // lbPrimitives
+            // 
+            lbPrimitives.Dock = DockStyle.Fill;
+            lbPrimitives.Location = new Point(0, 62);
+            lbPrimitives.Name = "lbPrimitives";
+            lbPrimitives.Size = new Size(634, 118);
+            lbPrimitives.TabIndex = 0;
+            // 
+            // pnlPrimButtons
+            // 
+            pnlPrimButtons.Controls.Add(btnAddLine);
+            pnlPrimButtons.Controls.Add(btnAddCircle);
+            pnlPrimButtons.Controls.Add(btnAddRect);
+            pnlPrimButtons.Controls.Add(btnAddTriangle);
+            pnlPrimButtons.Controls.Add(btnRemovePrim);
+            pnlPrimButtons.Controls.Add(btnPrimUp);
+            pnlPrimButtons.Controls.Add(btnPrimDown);
+            pnlPrimButtons.Dock = DockStyle.Top;
+            pnlPrimButtons.Location = new Point(0, 0);
+            pnlPrimButtons.Name = "pnlPrimButtons";
+            pnlPrimButtons.Padding = new Padding(4);
+            pnlPrimButtons.Size = new Size(634, 62);
+            pnlPrimButtons.TabIndex = 1;
+            // 
+            // btnAddLine
+            // 
+            btnAddLine.Location = new Point(7, 7);
+            btnAddLine.Name = "btnAddLine";
+            btnAddLine.Size = new Size(70, 24);
+            btnAddLine.TabIndex = 0;
+            btnAddLine.Text = "+ Лінія";
+            // 
+            // btnAddCircle
+            // 
+            btnAddCircle.Location = new Point(83, 7);
+            btnAddCircle.Name = "btnAddCircle";
+            btnAddCircle.Size = new Size(70, 24);
+            btnAddCircle.TabIndex = 1;
+            btnAddCircle.Text = "+ Коло";
+            // 
+            // btnAddRect
+            // 
+            btnAddRect.Location = new Point(159, 7);
+            btnAddRect.Name = "btnAddRect";
+            btnAddRect.Size = new Size(76, 24);
+            btnAddRect.TabIndex = 2;
+            btnAddRect.Text = "+ Прямок.";
+            // 
+            // btnAddTriangle
+            // 
+            btnAddTriangle.Location = new Point(241, 7);
+            btnAddTriangle.Name = "btnAddTriangle";
+            btnAddTriangle.Size = new Size(76, 24);
+            btnAddTriangle.TabIndex = 3;
+            btnAddTriangle.Text = "+ Трикут.";
+            // 
+            // btnRemovePrim
+            // 
+            btnRemovePrim.Location = new Point(323, 7);
+            btnRemovePrim.Name = "btnRemovePrim";
+            btnRemovePrim.Size = new Size(76, 24);
+            btnRemovePrim.TabIndex = 4;
+            btnRemovePrim.Text = "Видалити";
+            // 
+            // btnPrimUp
+            // 
+            btnPrimUp.Location = new Point(405, 7);
+            btnPrimUp.Name = "btnPrimUp";
+            btnPrimUp.Size = new Size(34, 24);
+            btnPrimUp.TabIndex = 5;
+            btnPrimUp.Text = "▲";
+            // 
+            // btnPrimDown
+            // 
+            btnPrimDown.Location = new Point(445, 7);
+            btnPrimDown.Name = "btnPrimDown";
+            btnPrimDown.Size = new Size(34, 24);
+            btnPrimDown.TabIndex = 6;
+            btnPrimDown.Text = "▼";
+            // 
+            // cmsPresets
+            // 
+            cmsPresets.Items.AddRange(new ToolStripItem[] { miPresetReg, miPresetRosette, miPresetGray });
+            cmsPresets.Name = "cmsPresets";
+            cmsPresets.Size = new Size(244, 70);
+            // 
+            // miPresetReg
+            // 
+            miPresetReg.Name = "miPresetReg";
+            miPresetReg.Size = new Size(243, 22);
+            miPresetReg.Text = "Хрест суміщення (Registration)";
+            // 
+            // miPresetRosette
+            // 
+            miPresetRosette.Name = "miPresetRosette";
+            miPresetRosette.Size = new Size(243, 22);
+            miPresetRosette.Text = "Розетка (16 секторів)";
+            // 
+            // miPresetGray
+            // 
+            miPresetGray.Name = "miPresetGray";
+            miPresetGray.Size = new Size(243, 22);
+            miPresetGray.Text = "Сірий баланс (2 трикутники)";
+            // 
             // pnlBottom
-            this.pnlBottom.Dock = DockStyle.Bottom;
-            this.pnlBottom.Size = new Size(750, 42);
-            this.pnlBottom.Padding = new Padding(8);
-            this.btnLoadTemplate.Text = "Завантажити шаблон...";
-            this.btnLoadTemplate.Location = new Point(8, 8);
-            this.btnLoadTemplate.Size = new Size(145, 26);
-            this.btnSaveTemplate.Text = "Зберегти як шаблон...";
-            this.btnSaveTemplate.Location = new Point(160, 8);
-            this.btnSaveTemplate.Size = new Size(145, 26);
-
-            this.btnOk.Text = "Зберегти";
-            this.btnOk.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            this.btnOk.Location = new Point(560, 8);
-            this.btnOk.Size = new Size(85, 26);
-            this.btnOk.DialogResult = DialogResult.OK;
-
-            this.btnCancel.Text = "Скасувати";
-            this.btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            this.btnCancel.Location = new Point(652, 8);
-            this.btnCancel.Size = new Size(85, 26);
-            this.btnCancel.DialogResult = DialogResult.Cancel;
-
-            this.pnlBottom.Controls.AddRange(new Control[]
-            {
-                this.btnLoadTemplate, this.btnSaveTemplate, this.btnOk, this.btnCancel
-            });
-
+            // 
+            pnlBottom.Controls.Add(btnLoadTemplate);
+            pnlBottom.Controls.Add(btnSaveTemplate);
+            pnlBottom.Controls.Add(btnOk);
+            pnlBottom.Controls.Add(btnCancel);
+            pnlBottom.Dock = DockStyle.Bottom;
+            pnlBottom.Location = new Point(0, 529);
+            pnlBottom.Name = "pnlBottom";
+            pnlBottom.Padding = new Padding(8);
+            pnlBottom.Size = new Size(1207, 42);
+            pnlBottom.TabIndex = 2;
+            // 
+            // btnLoadTemplate
+            // 
+            btnLoadTemplate.Location = new Point(8, 8);
+            btnLoadTemplate.Name = "btnLoadTemplate";
+            btnLoadTemplate.Size = new Size(145, 26);
+            btnLoadTemplate.TabIndex = 0;
+            btnLoadTemplate.Text = "Завантажити шаблон...";
+            // 
+            // btnSaveTemplate
+            // 
+            btnSaveTemplate.Location = new Point(160, 8);
+            btnSaveTemplate.Name = "btnSaveTemplate";
+            btnSaveTemplate.Size = new Size(145, 26);
+            btnSaveTemplate.TabIndex = 1;
+            btnSaveTemplate.Text = "Зберегти як шаблон...";
+            // 
+            // btnOk
+            // 
+            btnOk.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnOk.DialogResult = DialogResult.OK;
+            btnOk.Location = new Point(1017, 8);
+            btnOk.Name = "btnOk";
+            btnOk.Size = new Size(85, 26);
+            btnOk.TabIndex = 2;
+            btnOk.Text = "Зберегти";
+            // 
+            // btnCancel
+            // 
+            btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCancel.DialogResult = DialogResult.Cancel;
+            btnCancel.Location = new Point(1109, 8);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Size = new Size(85, 26);
+            btnCancel.TabIndex = 3;
+            btnCancel.Text = "Скасувати";
+            // 
             // FormEditFigure
-            this.ClientSize = new Size(750, 480);
-            this.Controls.Add(this.splitMain);
-            this.Controls.Add(this.pnlBottom);
-            this.Name = "FormEditFigure";
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.Text = "Редактор фігури";
-            this.AcceptButton = this.btnOk;
-            this.CancelButton = this.btnCancel;
-
-            this.splitMain.Panel1.ResumeLayout(false);
-            this.splitMain.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.splitMain)).EndInit();
-            this.splitMain.ResumeLayout(false);
-            this.pnlCanvasHost.ResumeLayout(false);
-            this.pnlTopName.ResumeLayout(false);
-            this.pnlTopName.PerformLayout();
-            this.pnlRightTop.ResumeLayout(false);
-            this.pnlPrimButtons.ResumeLayout(false);
-            this.gbProps.ResumeLayout(false);
-            this.tlpProps.ResumeLayout(false);
-            this.tlpProps.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudTint)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudStrokeW)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX2)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY2)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudX3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudY3)).EndInit();
-            this.pnlBottom.ResumeLayout(false);
-            this.ResumeLayout(false);
+            // 
+            AcceptButton = btnOk;
+            CancelButton = btnCancel;
+            ClientSize = new Size(1207, 571);
+            Controls.Add(splitMain);
+            Controls.Add(pnlBottom);
+            Name = "FormEditFigure";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Редактор фігури";
+            splitMain.Panel1.ResumeLayout(false);
+            splitMain.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
+            splitMain.ResumeLayout(false);
+            pnlCanvasHost.ResumeLayout(false);
+            pnlTopName.ResumeLayout(false);
+            pnlTopName.PerformLayout();
+            gbProps.ResumeLayout(false);
+            tlpProps.ResumeLayout(false);
+            tlpProps.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)nudY3).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudTint).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudStrokeW).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudX1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudY1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudX2).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudY2).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudX3).EndInit();
+            pnlRightTop.ResumeLayout(false);
+            pnlPrimButtons.ResumeLayout(false);
+            cmsPresets.ResumeLayout(false);
+            pnlBottom.ResumeLayout(false);
+            ResumeLayout(false);
         }
 
         private static void ConfigureCoordNud(NumericUpDown nud)
@@ -311,12 +646,12 @@ namespace JobSpace.UserForms.PDF.ImposItems.Marks
         private Label lblX3;
         private NumericUpDown nudX3;
         private Label lblY3;
-        private NumericUpDown nudY3;
         private Panel pnlBottom;
         private Button btnLoadTemplate;
         private Button btnSaveTemplate;
         private Button btnOk;
         private Button btnCancel;
+        private NumericUpDown nudY3;
     }
 
     internal class DoubleBufferedPanel : Panel
