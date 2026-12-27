@@ -115,7 +115,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="db\models\ggml-base.bin">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
     <None Update="db\paper_thickness.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="db\prompts\ai_pdf_hardcover.txt">

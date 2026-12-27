@@ -37,6 +37,7 @@ namespace JobSpace.UC
     {
         private const string LOADING = "завантаження...";
         private const string PdfToolUsageMenuItemName = "pdfToolUsageStatsToolStripMenuItem";
+        private const string PdfToolPaletteMenuItemName = "pdfToolPaletteToolStripMenuItem";
         private const string ObjectListViewDragSourceFormat = "JobSpace.UC.UCFileBrowser.ObjectListViewDragSource";
         private const string InstallFontsMenuItemName = "installFontsToolStripMenuItem";
         private const string PdfAssistantMenuItemName = "pdfAssistantToolStripMenuItem";
@@ -153,6 +154,11 @@ namespace JobSpace.UC
             if (toolbarMenu.Items.Count > 0)
                 toolbarMenu.Items.Add(new ToolStripSeparator());
 
+            var paletteItem = new ToolStripMenuItem("Швидкий пошук PDF-утиліт... (Ctrl+P)");
+            paletteItem.Name = PdfToolPaletteMenuItemName;
+            paletteItem.Click += (s, e) => OpenPdfToolPalette();
+            toolbarMenu.Items.Add(paletteItem);
+
             var usageItem = new ToolStripMenuItem("Статистика використання PDF-утиліт...");
             usageItem.Name = PdfToolUsageMenuItemName;
             usageItem.Click += PdfToolUsageMenuItem_Click;
@@ -199,6 +205,16 @@ namespace JobSpace.UC
             panel.SuspendLayout();
 
             toolStripPDF.Items.Clear();
+
+            var searchButton = new ToolStripButton
+            {
+                Text = "🔍",
+                DisplayStyle = ToolStripItemDisplayStyle.Text,
+                ToolTipText = "Швидкий пошук PDF-утиліт (Ctrl+P)"
+            };
+            searchButton.Click += (s, e) => OpenPdfToolPalette();
+            toolStripPDF.Items.Add(searchButton);
+            toolStripPDF.Items.Add(new ToolStripSeparator());
 
             foreach (var toolName in settings.Tools)
             {
@@ -306,20 +322,31 @@ namespace JobSpace.UC
 
         private void EnsurePdfToolUsageMenuItem()
         {
-            if (утилітиДляPDFToolStripMenuItem.DropDownItems
-                .OfType<ToolStripItem>()
-                .Any(x => x.Name == PdfToolUsageMenuItemName))
-            {
+            var items = утилітиДляPDFToolStripMenuItem.DropDownItems;
+            var hasPalette = items.OfType<ToolStripItem>().Any(x => x.Name == PdfToolPaletteMenuItemName);
+            var hasUsage = items.OfType<ToolStripItem>().Any(x => x.Name == PdfToolUsageMenuItemName);
+
+            if (hasPalette && hasUsage)
                 return;
+
+            if (items.Count > 0 && !hasPalette && !hasUsage)
+                items.Add(new ToolStripSeparator());
+
+            if (!hasPalette)
+            {
+                var paletteItem = new ToolStripMenuItem("Швидкий пошук PDF-утиліт... (Ctrl+P)");
+                paletteItem.Name = PdfToolPaletteMenuItemName;
+                paletteItem.Click += (s, e) => OpenPdfToolPalette();
+                items.Add(paletteItem);
             }
 
-            if (утилітиДляPDFToolStripMenuItem.DropDownItems.Count > 0)
-                утилітиДляPDFToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
-
-            var item = new ToolStripMenuItem("Статистика використання PDF-утиліт...");
-            item.Name = PdfToolUsageMenuItemName;
-            item.Click += PdfToolUsageMenuItem_Click;
-            утилітиДляPDFToolStripMenuItem.DropDownItems.Add(item);
+            if (!hasUsage)
+            {
+                var item = new ToolStripMenuItem("Статистика використання PDF-утиліт...");
+                item.Name = PdfToolUsageMenuItemName;
+                item.Click += PdfToolUsageMenuItem_Click;
+                items.Add(item);
+            }
         }
         string iconsPath = Path.Combine(Application.StartupPath, "db", "resources", "pdftool_icons");
         Dictionary<string, Image> iconCache = new Dictionary<string, Image>();
@@ -350,9 +377,68 @@ namespace JobSpace.UC
         }
 
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.P))
+            {
+                OpenPdfToolPalette();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private async void OpenPdfToolPalette()
+        {
+            var allTools = _fileManager.LoadPdfTools();
+            var stats = LoadPdfToolUsageStats();
+            var toolbarSettings = _fileManager.LoadToolbarSettings();
+
+            ToolInfo selectedTool = null;
+            using (var form = new FormPdfToolPalette(
+                allTools,
+                stats,
+                toolbarSettings?.Tools,
+                GetToolIcon,
+                tool => LicenseFeatureGate.RequireFor(tool.ToolType),
+                ToggleToolPinned))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK)
+                {
+                    selectedTool = form.SelectedTool;
+                }
+            }
+
+            if (selectedTool != null)
+            {
+                await ExecuteToolAsync(selectedTool);
+            }
+        }
+
+        private void ToggleToolPinned(ToolInfo toolInfo)
+        {
+            var settings = _fileManager.LoadToolbarSettings();
+            var toolName = toolInfo.ToolType.Name;
+
+            if (settings.Tools.Contains(toolName))
+                settings.Tools.Remove(toolName);
+            else
+                settings.Tools.Add(toolName);
+
+            _fileManager.SaveToolbarSettings(settings);
+            BuildToolbar(_fileManager.LoadPdfTools(), settings);
+        }
+
         async void Tool_Click(object sender, EventArgs e)
         {
             var toolInfo = (ToolInfo)((ToolStripItem)sender).Tag;
+            await ExecuteToolAsync(toolInfo);
+        }
+
+        private async Task ExecuteToolAsync(ToolInfo toolInfo)
+        {
+            if (toolInfo == null)
+                return;
 
             if (!LicenseFeatureGate.RequireFor(toolInfo.ToolType, out var requirement))
             {

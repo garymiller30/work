@@ -12,6 +12,7 @@ namespace Interfaces.FileBrowser
         public string MenuPath { get; }
         public string Name { get; set; }
         public string Description { get; set; }
+        public string Keywords { get; set; }
         public bool SeparatorBefore { get; set; }
         public bool SeparatorAfter { get; set; }
         public string Icon { get; set; }
