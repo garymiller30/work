@@ -151,8 +151,20 @@ namespace JobSpace.UC
         {
             if (_profile.Settings.OLVState != null)
             {
-                var state = Convert.FromBase64String(_profile.Settings.OLVState);
-                objectListView_NewWorks.RestoreState(state);
+                try
+                {
+                    var state = Convert.FromBase64String(_profile.Settings.OLVState);
+                    objectListView_NewWorks.RestoreState(state);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(_profile, "RestoreOLVState", ex.Message);
+                }
+            }
+
+            if (!objectListView_NewWorks.CanShowGroups)
+            {
+                objectListView_NewWorks.ShowGroups = false;
             }
         }
 
@@ -841,11 +853,6 @@ namespace JobSpace.UC
                     Log.Error(_profile, "Clipboard", ee.Message);
                 }
             }
-        }
-
-        private void показатисховатиГрупиToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            objectListView_NewWorks.ShowGroups = !objectListView_NewWorks.ShowGroups;
         }
 
         public void SelectJob(IJob job)

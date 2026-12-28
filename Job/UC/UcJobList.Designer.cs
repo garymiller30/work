@@ -46,9 +46,6 @@
             повторитьЗаказToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             копіюватиЗамовленняПідНовимНомеромToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             обєднатиВОднеЗамовленняToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            toolStripSeparator19 = new System.Windows.Forms.ToolStripSeparator();
-            виглядToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            показатисховатиГрупиToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             фільтрПоЗамовникуToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             копироватьВБуферНомерЗаказаToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -207,7 +204,7 @@
             // contextMenuStrip_NewJob
             // 
             contextMenuStrip_NewJob.Font = new System.Drawing.Font("Segoe UI", 9F);
-            contextMenuStrip_NewJob.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { создатьSignaJobToolStripMenuItem, toolStripSeparator3, повторитьЗаказToolStripMenuItem, копіюватиЗамовленняПідНовимНомеромToolStripMenuItem, обєднатиВОднеЗамовленняToolStripMenuItem, toolStripSeparator19, виглядToolStripMenuItem, toolStripSeparator1, фільтрПоЗамовникуToolStripMenuItem, копироватьВБуферНомерЗаказаToolStripMenuItem, копіюватиЗамавникаToolStripMenuItem, копироватьВБуферОписаниеЗаказаToolStripMenuItem, копіюватиКатегоріюToolStripMenuItem });
+            contextMenuStrip_NewJob.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { создатьSignaJobToolStripMenuItem, toolStripSeparator3, повторитьЗаказToolStripMenuItem, копіюватиЗамовленняПідНовимНомеромToolStripMenuItem, обєднатиВОднеЗамовленняToolStripMenuItem, toolStripSeparator1, фільтрПоЗамовникуToolStripMenuItem, копироватьВБуферНомерЗаказаToolStripMenuItem, копіюватиЗамавникаToolStripMenuItem, копироватьВБуферОписаниеЗаказаToolStripMenuItem, копіюватиКатегоріюToolStripMenuItem });
             contextMenuStrip_NewJob.Name = "contextMenuStrip_NewJob";
             contextMenuStrip_NewJob.Size = new System.Drawing.Size(314, 242);
             contextMenuStrip_NewJob.Opening += ContextMenuStrip_NewJob_Opening;
@@ -245,25 +242,6 @@
             обєднатиВОднеЗамовленняToolStripMenuItem.Size = new System.Drawing.Size(313, 22);
             обєднатиВОднеЗамовленняToolStripMenuItem.Text = "об'єднати в одне замовлення";
             обєднатиВОднеЗамовленняToolStripMenuItem.Click += ОбєднатиВОднеЗамовленняToolStripMenuItem_Click;
-            // 
-            // toolStripSeparator19
-            // 
-            toolStripSeparator19.Name = "toolStripSeparator19";
-            toolStripSeparator19.Size = new System.Drawing.Size(310, 6);
-            // 
-            // виглядToolStripMenuItem
-            // 
-            виглядToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { показатисховатиГрупиToolStripMenuItem });
-            виглядToolStripMenuItem.Name = "виглядToolStripMenuItem";
-            виглядToolStripMenuItem.Size = new System.Drawing.Size(313, 22);
-            виглядToolStripMenuItem.Text = "вигляд";
-            // 
-            // показатисховатиГрупиToolStripMenuItem
-            // 
-            показатисховатиГрупиToolStripMenuItem.Name = "показатисховатиГрупиToolStripMenuItem";
-            показатисховатиГрупиToolStripMenuItem.Size = new System.Drawing.Size(205, 22);
-            показатисховатиГрупиToolStripMenuItem.Text = "показати/сховати групи";
-            показатисховатиГрупиToolStripMenuItem.Click += показатисховатиГрупиToolStripMenuItem_Click;
             // 
             // toolStripSeparator1
             // 
@@ -386,13 +364,10 @@
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
         private System.Windows.Forms.ToolStripMenuItem повторитьЗаказToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem обєднатиВОднеЗамовленняToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator19;
         private System.Windows.Forms.ToolStripMenuItem копироватьВБуферНомерЗаказаToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem копироватьВБуферОписаниеЗаказаToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem копіюватиЗамавникаToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem копіюватиКатегоріюToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem виглядToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem показатисховатиГрупиToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private Krypton.Toolkit.KryptonContextMenu kryptonContextMenu_new_job;
         private Krypton.Toolkit.KryptonContextMenuItems kryptonContextMenuItems2;
